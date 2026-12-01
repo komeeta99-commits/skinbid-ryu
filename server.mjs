@@ -27,6 +27,57 @@ async function verifyOpenId(q,returnTo){
  if(!r.ok||!/^is_valid:true\s*$/m.test(await r.text())||nonceUsed.has(nonce))return null;
  nonceUsed.set(nonce,{exp:Date.now()+1200000});return id;
 }
+
+const marketCache=new Map(), marketInflight=new Map();
+let marketActive=0, marketNext=0, marketBlockedUntil=0;
+function readSkinProperties(a,p,d,id){
+ const props=Array.isArray(p?.asset_properties)?p.asset_properties:[];
+ const prop=n=>props.find(x=>Number(x.propertyid)===n);
+ const raw=prop(2)?.float_value;
+ const wear=raw!==null&&raw!==undefined&&String(raw).trim()!==''?Number(raw):NaN;
+ const seed=prop(1)?.int_value;
+ const seedNum=seed!==null&&seed!==undefined&&String(seed).trim()!==''?Number(seed):NaN;
+ const cert=String(prop(6)?.string_value||'');
+ let inspectLink='';
+ if(/^[0-9a-f]{16,8192}$/i.test(cert)) inspectLink='steam://run/730//+csgo_econ_action_preview%20'+cert;
+ else {
+  for(const action of [...(d.actions||[]),...(d.owner_actions||[])]){
+   let link=String(action.link||'').replaceAll('%owner_steamid%',id).replaceAll('%assetid%',String(a.assetid)).replaceAll('%propid:6%',cert);
+   if(/^steam:\/\/(?:run|rungame)\/730\/[0-9]*\/\+csgo_econ_action_preview(?:%20| )[A-Za-z0-9]+$/i.test(link)){inspectLink=link.replaceAll(' ','%20');break}
+  }
+ }
+ return {float:Number.isFinite(wear)&&wear>=0&&wear<=1?wear:null,pattern:Number.isInteger(seedNum)&&seedNum>=0&&seedNum<=1000?seedNum:null,inspectLink};
+}
+async function marketPrice(item){
+ if(!item.marketable||!item.marketName)return {status:'not_marketable',source:'Steam Community Market',currency:'USD'};
+ const name=item.marketName;
+ const cached=marketCache.get(name);
+ if(cached?.exp>Date.now())return cached.data;
+ if(marketInflight.has(name))return marketInflight.get(name);
+ if(Date.now()<marketBlockedUntil||marketActive>=2||Date.now()<marketNext)return {status:'busy',source:'Steam Community Market',currency:'USD'};
+ marketActive++;marketNext=Date.now()+800;
+ const job=(async()=>{
+  const url=new URL('https://steamcommunity.com/market/priceoverview/');
+  url.search=new URLSearchParams({appid:'730',currency:'1',country:'US',market_hash_name:name}).toString();
+  const base={source:'Steam Community Market',currency:'USD',checkedAt:new Date().toISOString()};
+  let data;
+  try{
+   const r=await fetch(url,{headers:{Accept:'application/json','User-Agent':'SKINBID-RYU/1.1'},signal:AbortSignal.timeout(12000),redirect:'error'});
+   if(r.status===429){marketBlockedUntil=Date.now()+60000;return {...base,status:'busy'}}
+   if(!r.ok)return {...base,status:'unavailable'};
+   const v=await r.json();
+   const price=x=>typeof x==='string'&&/^\s*(?:US)?\$\s*[\d,]+(?:\.\d{1,2})?\s*$/.test(x)?x.trim():null;
+   const lowest=price(v.lowest_price), median=price(v.median_price);
+   data={...base,status:v.success&&(lowest||median)?'ok':'no_price',lowest,median,volume:typeof v.volume==='string'?v.volume.slice(0,30):null};
+   if(marketCache.size>=5000)marketCache.delete(marketCache.keys().next().value);
+   marketCache.set(name,{data,exp:Date.now()+(data.status==='ok'?600000:120000)});
+   return data;
+  }catch{return {...base,status:'unavailable'}}
+ })();
+ marketInflight.set(name,job);
+ try{return await job}finally{marketActive--;marketInflight.delete(name)}
+}
+
 async function getInventory(id){
  const cached=inventoryCache.get(id);if(cached?.exp>Date.now())return cached.data;
  if(inflight.has(id))return inflight.get(id);
@@ -38,7 +89,8 @@ async function getInventory(id){
   if(!r.ok)throw Object.assign(Error('Steam временно недоступен.'),{status:502});
   const v=await r.json();if(v.success!==1&&v.success!==true&&v.success!=='1')throw Object.assign(Error('Steam не предоставил данные инвентаря.'),{status:502});
   const descriptions=new Map((v.descriptions||[]).map(d=>[d.classid+':'+d.instanceid,d]));
-  for(const a of v.assets||[]){const d=descriptions.get(a.classid+':'+a.instanceid);if(!d||!/^\d+$/.test(a.assetid)||seen.has(a.assetid))continue;seen.add(a.assetid);const tag=k=>(d.tags||[]).find(t=>t.category===k)?.localized_tag_name||'';const icon=String(d.icon_url||'');items.push({id:a.assetid,name:String(d.market_hash_name||d.name||'CS2 item'),rarity:tag('Rarity'),wear:tag('Exterior'),type:tag('Type'),tradable:Number(d.tradable)===1,image:/^[A-Za-z0-9_\-/]+$/.test(icon)?'https://community.akamai.steamstatic.com/economy/image/'+icon:''});}
+  const properties=new Map((v.asset_properties||[]).map(p=>[String(p.assetid),p]));
+  for(const a of v.assets||[]){const d=descriptions.get(a.classid+':'+a.instanceid);if(!d||!/^\d+$/.test(a.assetid)||seen.has(a.assetid))continue;seen.add(a.assetid);const tag=k=>(d.tags||[]).find(t=>t.category===k)?.localized_tag_name||'';const icon=String(d.icon_url||'');const large=String(d.icon_url_large||icon);const skin=readSkinProperties(a,properties.get(String(a.assetid)),d,id);items.push({id:String(a.assetid),name:String(d.market_hash_name||d.name||'CS2 item'),marketName:String(d.market_hash_name||''),rarity:tag('Rarity'),wear:tag('Exterior'),type:tag('Type'),collection:tag('ItemSet'),quality:tag('Quality'),tradable:Number(d.tradable)===1,marketable:Number(d.marketable)===1,image:/^[A-Za-z0-9_\-/]+$/.test(icon)?'https://community.akamai.steamstatic.com/economy/image/'+icon:'',imageLarge:/^[A-Za-z0-9_\-/]+$/.test(large)?'https://community.akamai.steamstatic.com/economy/image/'+large:'',...skin});}
   if(!v.more_items){partial=false;break}partial=true;const next=String(v.last_assetid||'');if(!/^\d+$/.test(next)||next===cursor)break;cursor=next;
  }const data={items,partial};inventoryCache.set(id,{data,exp:Date.now()+60000});return data;})();inflight.set(id,job);try{return await job}finally{inflight.delete(id)}
 }
@@ -50,5 +102,6 @@ http.createServer(async(req,res)=>{res.setHeader('X-Content-Type-Options','nosni
  if(req.method==='GET'&&path==='/auth/steam/return'){const state=u.searchParams.get('state'),p=pending.get(state);if(!p||p.exp<Date.now()||cookie(req,'ryu_pending')!==state){console.warn('Steam callback: state or browser cookie missing');return authFail(res,'expired')}pending.delete(state);if(u.searchParams.get('openid.mode')==='cancel')return authFail(res,'cancelled');let id;try{id=await verifyOpenId(u.searchParams,p.returnTo)}catch(e){console.warn('Steam verification request failed',e.name,e.cause?.code||'');return authFail(res,'unavailable')}if(!id){console.warn('Steam callback verification rejected');return authFail(res,'rejected')}let name='Steam '+id.slice(-6);if(process.env.STEAM_WEB_API_KEY)try{const url=new URL('https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/');url.searchParams.set('key',process.env.STEAM_WEB_API_KEY);url.searchParams.set('steamids',id);const r=await fetch(url,{signal:AbortSignal.timeout(5000)});const v=await r.json();name=String(v.response?.players?.[0]?.personaname||name)}catch{}const session=random();sessions.delete(cookie(req,'ryu_session'));sessions.set(session,{id,name,exp:Date.now()+86400000});console.info('Steam callback verified; session issued');return redirect(res,'/?steam=connected',[setCookie('ryu_session',session,86400),setCookie('ryu_pending','',0)])}
  if(req.method==='POST'&&path==='/auth/logout'){if(req.headers['x-skinbid-request']!=='logout'||(req.headers.origin&&req.headers.origin!==origin))return json(res,403,{error:'Forbidden'});sessions.delete(cookie(req,'ryu_session'));res.setHeader('Set-Cookie',setCookie('ryu_session','',0));return json(res,200,{ok:true})}
  if(req.method==='GET'&&path==='/api/inventory'){if(!s)return json(res,401,{error:'Войди через Steam.'});return json(res,200,await getInventory(s.id))}
+ if(req.method==='GET'&&path==='/api/inventory/price'){if(!s)return json(res,401,{error:'Войди через Steam.'});const id=u.searchParams.get('asset');if(!/^\d{1,25}$/.test(id||''))return json(res,400,{error:'Неверный предмет'});const inv=await getInventory(s.id);const item=inv.items.find(x=>x.id===id);if(!item)return json(res,404,{error:'Предмет отсутствует в инвентаре'});return json(res,200,await marketPrice(item))}
  return json(res,404,{error:'Not found'});
  }catch(e){console.warn('Request failed:',u?.pathname||'unknown',e.status||e.name||'error',e.cause?.code||'');if(!res.headersSent)json(res,e.status||502,{error:e.status?e.message:'Не удалось получить ответ от Steam. Попробуй позже.'});else res.end()}}).listen(port,'0.0.0.0',()=>console.log('SKINBID RYU: '+origin));
