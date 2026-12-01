@@ -1,0 +1,53 @@
+import http from 'node:http';
+import crypto from 'node:crypto';
+import {readFileSync} from 'node:fs';
+const port=Number(process.env.PORT||3000);
+const base=new URL(process.env.PUBLIC_URL||(process.env.RAILWAY_PUBLIC_DOMAIN?'https://'+process.env.RAILWAY_PUBLIC_DOMAIN:'http://localhost:'+port)),origin=base.origin;
+if(base.pathname!=='/'||(!['localhost','127.0.0.1'].includes(base.hostname)&&base.protocol!=='https:')) throw Error('PUBLIC_URL must be an HTTPS origin');
+const secure=base.protocol==='https:', steam='https://steamcommunity.com/openid/login', sessions=new Map(), pending=new Map(), nonceUsed=new Map(), inventoryCache=new Map(), inflight=new Map();
+const html=readFileSync(new URL('./index.html',import.meta.url));
+const random=()=>crypto.randomBytes(32).toString('hex');
+const cookie=(r,k)=>r.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith(k+'='))?.slice(k.length+1);
+const setCookie=(k,v,age)=>k+'='+v+'; Path=/; HttpOnly; SameSite=Lax; Max-Age='+age+(secure?'; Secure':'');
+const json=(res,status,value)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(value))};
+const redirect=(res,url,cookies)=>{res.writeHead(303,{'Location':url,'Cache-Control':'no-store',...(cookies?{'Set-Cookie':cookies}:{})});res.end()};
+const getSession=req=>{const s=sessions.get(cookie(req,'ryu_session'));return s&&s.exp>Date.now()?s:null};
+setInterval(()=>{for(const map of [sessions,pending,nonceUsed,inventoryCache])for(const [k,v] of map)if(v.exp<Date.now())map.delete(k)},60000).unref();
+async function verifyOpenId(q,returnTo){
+ const namespace='http://specs.openid.net/auth/2.0';
+ if(q.get('openid.ns')!==namespace||q.get('openid.mode')!=='id_res'||q.get('openid.op_endpoint')!==steam||q.get('openid.return_to')!==returnTo)return null;
+ const signed=new Set((q.get('openid.signed')||'').split(','));
+ if(!['op_endpoint','claimed_id','identity','return_to','response_nonce','assoc_handle'].every(k=>signed.has(k)))return null;
+ const claimed=q.get('openid.claimed_id')||'', id=claimed.match(/^https:\/\/steamcommunity\.com\/openid\/id\/(\d{17})$/)?.[1];
+ const nonce=q.get('openid.response_nonce')||'', t=Date.parse(nonce.slice(0,20));
+ if(!id||claimed!==q.get('openid.identity')||!Number.isFinite(t)||Math.abs(Date.now()-t)>600000||nonceUsed.has(nonce))return null;
+ const verify=new URLSearchParams();for(const [k,v] of q)if(k.startsWith('openid.'))verify.set(k,v);verify.set('openid.mode','check_authentication');
+ const r=await fetch(steam,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:verify,signal:AbortSignal.timeout(15000),redirect:'error'});
+ if(!r.ok||!/^is_valid:true\s*$/m.test(await r.text())||nonceUsed.has(nonce))return null;
+ nonceUsed.set(nonce,{exp:Date.now()+1200000});return id;
+}
+async function getInventory(id){
+ const cached=inventoryCache.get(id);if(cached?.exp>Date.now())return cached.data;
+ if(inflight.has(id))return inflight.get(id);
+ const job=(async()=>{let cursor='',items=[],partial=false;const seen=new Set();for(let i=0;i<5;i++){
+  const url=new URL('https://steamcommunity.com/inventory/'+id+'/730/2');url.searchParams.set('l','english');url.searchParams.set('count','1000');if(cursor)url.searchParams.set('start_assetid',cursor);
+  const r=await fetch(url,{headers:{'Accept':'application/json','User-Agent':'SKINBID-RYU/1.0'},signal:AbortSignal.timeout(15000),redirect:'error'});
+  if(r.status===403)throw Object.assign(Error('Инвентарь закрыт. В Steam установи «Инвентарь: Открытый». '),{status:403});
+  if(r.status===429)throw Object.assign(Error('Steam временно ограничил запросы. Попробуй позже.'),{status:429});
+  if(!r.ok)throw Object.assign(Error('Steam временно недоступен.'),{status:502});
+  const v=await r.json();if(v.success!==1&&v.success!==true)throw Object.assign(Error('Steam не предоставил данные инвентаря.'),{status:502});
+  const descriptions=new Map((v.descriptions||[]).map(d=>[d.classid+':'+d.instanceid,d]));
+  for(const a of v.assets||[]){const d=descriptions.get(a.classid+':'+a.instanceid);if(!d||!/^\d+$/.test(a.assetid)||seen.has(a.assetid))continue;seen.add(a.assetid);const tag=k=>(d.tags||[]).find(t=>t.category===k)?.localized_tag_name||'';const icon=String(d.icon_url||'');items.push({id:a.assetid,name:String(d.market_hash_name||d.name||'CS2 item'),rarity:tag('Rarity'),wear:tag('Exterior'),type:tag('Type'),tradable:Number(d.tradable)===1,image:/^[A-Za-z0-9_\-/]+$/.test(icon)?'https://community.akamai.steamstatic.com/economy/image/'+icon:''});}
+  if(!v.more_items){partial=false;break}partial=true;const next=String(v.last_assetid||'');if(!/^\d+$/.test(next)||next===cursor)break;cursor=next;
+ }const data={items,partial};inventoryCache.set(id,{data,exp:Date.now()+60000});return data;})();inflight.set(id,job);try{return await job}finally{inflight.delete(id)}
+}
+http.createServer(async(req,res)=>{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin');res.setHeader('X-Frame-Options','DENY');let u;try{u=new URL(req.url,origin);if(u.origin!==origin)return json(res,400,{error:'Invalid URL'});const path=u.pathname,s=getSession(req);
+ if(req.method==='GET'&&path==='/health')return json(res,200,{ok:true});
+ if(req.method==='GET'&&path==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});return res.end(html)}
+ if(req.method==='GET'&&path==='/api/session')return json(res,200,{providers:{steam:true},user:s?{provider:'steam',id:s.id,name:s.name}:null});
+ if(req.method==='GET'&&path==='/auth/steam'){if(pending.size>=10000)return json(res,429,{error:'Слишком много запросов. Попробуй позже.'});const state=random(),returnTo=origin+'/auth/steam/return?state='+state;pending.set(state,{returnTo,exp:Date.now()+600000});const q=new URLSearchParams({'openid.ns':'http://specs.openid.net/auth/2.0','openid.mode':'checkid_setup','openid.return_to':returnTo,'openid.realm':origin+'/','openid.identity':'http://specs.openid.net/auth/2.0/identifier_select','openid.claimed_id':'http://specs.openid.net/auth/2.0/identifier_select'});return redirect(res,steam+'?'+q,setCookie('ryu_pending',state,600))}
+ if(req.method==='GET'&&path==='/auth/steam/return'){const state=u.searchParams.get('state'),p=pending.get(state);if(!p||p.exp<Date.now()||cookie(req,'ryu_pending')!==state)return json(res,400,{error:'Сеанс входа истёк. Вернись на главную.'});pending.delete(state);if(u.searchParams.get('openid.mode')==='cancel')return redirect(res,'/',setCookie('ryu_pending','',0));const id=await verifyOpenId(u.searchParams,p.returnTo);if(!id)return json(res,401,{error:'Steam не подтвердил вход.'});let name='Steam '+id.slice(-6);if(process.env.STEAM_WEB_API_KEY)try{const url=new URL('https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/');url.searchParams.set('key',process.env.STEAM_WEB_API_KEY);url.searchParams.set('steamids',id);const r=await fetch(url,{signal:AbortSignal.timeout(5000)});const v=await r.json();name=String(v.response?.players?.[0]?.personaname||name)}catch{}const session=random();sessions.delete(cookie(req,'ryu_session'));sessions.set(session,{id,name,exp:Date.now()+86400000});return redirect(res,'/',[setCookie('ryu_session',session,86400),setCookie('ryu_pending','',0)])}
+ if(req.method==='POST'&&path==='/auth/logout'){if(req.headers['x-skinbid-request']!=='logout'||(req.headers.origin&&req.headers.origin!==origin))return json(res,403,{error:'Forbidden'});sessions.delete(cookie(req,'ryu_session'));res.setHeader('Set-Cookie',setCookie('ryu_session','',0));return json(res,200,{ok:true})}
+ if(req.method==='GET'&&path==='/api/inventory'){if(!s)return json(res,401,{error:'Войди через Steam.'});return json(res,200,await getInventory(s.id))}
+ return json(res,404,{error:'Not found'});
+ }catch(e){if(!res.headersSent)json(res,e.status||502,{error:e.status?e.message:'Не удалось получить ответ от Steam. Попробуй позже.'});else res.end()}}).listen(port,'0.0.0.0',()=>console.log('SKINBID RYU: '+origin));
