@@ -1,7 +1,9 @@
 name: RYU browser preview
 on:
   push:
-    branches: [design/ryu-preview, design/ryu-neo, design/ryu-cinematic, design/ryu-rounded-gaming, beta/ryu-release-prep]
+    branches: [design/ryu-preview, design/ryu-neo, design/ryu-cinematic, design/ryu-rounded-gaming, "beta/**"]
+  pull_request:
+    branches: [main, beta/ryu-release-prep]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,10 +18,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
+      - run: npm ci --ignore-scripts
       - run: npm run check
-      - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.58.2
       - run: npx --no-install playwright install --with-deps chromium
-      - run: node tests/ryu-preview.mjs
+      - run: npm run test:browser
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

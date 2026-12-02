@@ -10,3 +10,85 @@
 - Session tokens are stored as SHA-256 hashes, not plaintext. Expired sessions and replay nonces are removed; logout revokes the stored token. The file-backed session and nonce restart behavior is covered by a test. Keep RYU_AUTH_SECRET stable via a server-side secret for in-progress login callbacks. Production volume permissions and live Steam login remain unverified.
 
 - Collector tools: account-scoped favorites for owned Steam inventory items, price sorting and priced-item subtotal with coverage, top three quoted items, and hourly observed USD quotes from Steam price requests (last seven days; no invented historical data or sales history). Storage requires a persistent file. No background monitoring, push alerts or other-market integrations yet.
+
+## Isolated staging runbook (2026-12-02)
+
+Release candidate is on `beta/ryu-beta-hardening`, based on `d578b70`.
+Do not merge or deploy this candidate to production without owner approval.
+
+Use Node >=22.16 (SQLite backup API); Docker uses current Node 22. Install test
+packages with `npm ci --ignore-scripts`. Run `npm run check`, install the pinned
+Playwright Chromium with `npx --no-install playwright install chromium`, then
+`npm run test:browser`. The Steam fixture is imported only by the HTTP test's
+child process; never set `NODE_OPTIONS` to load it in staging.
+
+For a separate staging service, configure:
+
+- `PUBLIC_URL`: exact HTTPS origin of staging, without a path.
+- `RYU_BETA_DB_PATH`: e.g. `/data/ryu-beta.sqlite` on a dedicated persistent volume.
+- `RYU_AUTH_SECRET`: stable random server secret, stored in the host's secret manager.
+- `RYU_BETA_ADMINS`: explicitly approved Steam IDs only; empty by default.
+- `STEAM_WEB_API_KEY` and `INSPEKT_PUBLIC_KEY`: optional, configured securely.
+
+The runtime user must own the data directory. Restrict its permissions to 0700;
+the app creates/restricts the database to 0600 and fails startup on permission
+errors. Do not mount the production database. Do not expose the database or backups
+as web assets. `/health` confirms process readiness, not Steam connectivity.
+Expired session hashes/nonces and observations older than seven days are physically
+removed. Observations retain the first quote per name/hour/kind. Demo history,
+user names and favorites currently have no automatic deletion policy: agree a
+retention/deletion policy before inviting public testers. No background Steam
+polling, payments, prizes, skin transfer or withdrawals are enabled.
+
+### Backup, restore and rollback
+
+Create a consistent SQLite snapshot while staging is running:
+
+```sh
+node scripts/backup.mjs /data/ryu-beta.sqlite /secure-backups/ryu-beta-YYYYMMDD.sqlite
+```
+
+The command refuses to overwrite a file and checks SQLite integrity. A backup
+contains personal data and session hashes; keep it private. To test restoration,
+stop the isolated staging service, point `RYU_BETA_DB_PATH` to a separate restored
+copy owned by the runtime user (0600), and restart. Confirm favorites, demo history,
+sessions and quotes before accepting new traffic. Never restore over a running DB.
+Keep the pre-upgrade snapshot when applying the quote-kind migration. To roll back,
+stop staging, restore that snapshot and the previous code image together. Restoring
+sessions also restores their then-current revocation state; for an incident,
+invalidate stored sessions before reopening access.
+
+### Verification and remaining release gates
+
+Local checks cover authenticated HTTP ownership, CSRF, invalid/oversized bodies,
+admin denial, logout revocation, restart, backup restoration, schema migration,
+quote retention, favorites errors, dynamic price sorting, session expiry and chart
+gaps. Browser checks capture 320, 375, 390, 430 and 1440 widths; Steam responses
+are fixtures, not a live-account test. Original upstream CI run 46890149718 passed.
+
+Still required before public beta: approved staging resources and persistent volume,
+live Steam login/callback and restart on that host, scheduled protected backups,
+real iOS/Android QA, operational monitoring and privacy/legal review. Telegram
+Mini App and price alerts remain later work, requiring bot configuration and
+separate device validation. The admin interface remains read-only. This candidate
+is not certified as a public beta release.
+
+## Staging provisioned — 2026-12-02
+
+- URL: https://skinbid-ryu-beta-staging.up.railway.app/
+- Separate private Railway project: `skinbid-ryu-staging` (`0ac05882-01ad-43e9-9198-03ec7ac969d8`).
+- Environment: `staging` (`59201697-1c81-4cb7-b062-e1053b39941b`).
+- Service: `skinbid-ryu-beta` (`c5d1ff03-75c6-4c48-a655-13ee10b21f93`).
+- Deployment: `41f85bb4-924d-4a78-81e9-6f3d14bef3e8`, observed SUCCESS.
+- Source pinned to `4d0a97d3c5d3a862f69d4deb53b85289ab7ce64a`; later pushes do not automatically deploy.
+- Exactly one 500 MB volume: `dc0d39e4-d6ae-4816-b7cc-017fa59c1589`, mounted at `/data` in `iad`.
+- App memory limit 0.5 GB, 1 vCPU, sleeping enabled, `/health` healthcheck, bounded restart attempts.
+- Fresh staging-only auth secret configured; no production secrets or data copied; admin allowlist empty.
+- Railway mounts volumes as root. The staging start command sets `/data` ownership to UID/GID 1000 and mode 0700, then uses `su` to run Node as the image's `node` user. `RAILWAY_RUN_UID=0` is used only for that startup permission step. Do not remove the privilege drop.
+- CI for application revision: push run 46896753464 and PR run 46896804778 both SUCCESS.
+- Draft review: https://github.com/komeeta99-commits/skinbid-ryu/pull/8 (targets the existing beta preparation branch; nothing merged into main).
+
+Production project/service/domain remain unchanged. Live Steam login, authenticated
+restart persistence, remote backup/restore and real-device QA still need verification.
+Provider-managed manual/scheduled backups require Pro; no plan upgrade is authorized
+or performed. Do not announce public-beta readiness before these gates pass.
