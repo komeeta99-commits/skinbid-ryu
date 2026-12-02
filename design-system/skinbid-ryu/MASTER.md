@@ -32,3 +32,6 @@ Baseline colors taken from the current neutral RYU CSS in index.html:
 
 ## Pre-delivery gate
 Check navigation, login UI, inventory loading/error/empty states, price/float availability, dialogs, mobile safe areas, keyboard navigation, contrast and reduced motion. Verify 320–430px mobile and desktop layouts; capture screenshots if tooling supports it. Run npm run check and available automated tests. Record missing checks. No unapproved production deployment.
+
+## Soft premium gaming refinement
+Approved direction: warm graphite #1c1c20, surface #28282d, muted rose #a15e59, soft copper #d4b68f, off-white #f1ede7. Prefer flat surfaces, restrained shadows, rounded 16–26px corners, clear focus indicators and original RYU artwork. No new layout or transaction behavior. Preserve personalized profile themes. Changes are made inside the existing active CSS blocks rather than adding a new global override layer.
