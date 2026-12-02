@@ -1,4 +1,5 @@
 import {DatabaseSync} from 'node:sqlite';
+import {createHash} from 'node:crypto';
 export function createBeta({path=':memory:',admins=[],now=Date.now}={}){
  const db=new DatabaseSync(path);
  db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=3000; CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,name TEXT NOT NULL,seen INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS offers(id INTEGER PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),amount INTEGER NOT NULL,created INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,user_id TEXT NOT NULL,action TEXT NOT NULL,created INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS rounds(id INTEGER PRIMARY KEY,opened INTEGER NOT NULL,deadline INTEGER NOT NULL,hard_end INTEGER NOT NULL,highest INTEGER NOT NULL);');
@@ -13,6 +14,23 @@ export function createBeta({path=':memory:',admins=[],now=Date.now}={}){
  const current=db.prepare('SELECT * FROM rounds ORDER BY id DESC LIMIT 1');
  const start=db.prepare('INSERT INTO rounds(opened,deadline,hard_end,highest) VALUES(?,?,?,?)');
  const raise=db.prepare('UPDATE rounds SET deadline=?,highest=? WHERE id=?');
+ db.exec('CREATE TABLE IF NOT EXISTS login_sessions(token_hash TEXT PRIMARY KEY,id TEXT NOT NULL,name TEXT NOT NULL,exp INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS login_sessions_exp ON login_sessions(exp); CREATE TABLE IF NOT EXISTS login_nonces(nonce TEXT PRIMARY KEY,exp INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS login_nonces_exp ON login_nonces(exp);');
+ const hash=token=>typeof token==='string'&&/^[a-f0-9]{64}$/.test(token)?createHash('sha256').update(token).digest('hex'):null;
+ const sessionRead=db.prepare('SELECT id,name,exp FROM login_sessions WHERE token_hash=? AND exp>?');
+ const sessionWrite=db.prepare('INSERT INTO login_sessions(token_hash,id,name,exp) VALUES(?,?,?,?)');
+ const sessionDelete=db.prepare('DELETE FROM login_sessions WHERE token_hash=?');
+ const nonceRead=db.prepare('SELECT 1 FROM login_nonces WHERE nonce=? AND exp>?');
+ const nonceWrite=db.prepare('INSERT OR IGNORE INTO login_nonces(nonce,exp) VALUES(?,?)');
+ const sessionClean=db.prepare('DELETE FROM login_sessions WHERE exp<=?');
+ const nonceClean=db.prepare('DELETE FROM login_nonces WHERE exp<=?');
+ const sessions={
+  get(token){const h=hash(token);return h?sessionRead.get(h,now())||null:null},
+  set(token,value){const h=hash(token);if(!h||!/^\d{17}$/.test(value.id)||!Number.isSafeInteger(value.exp)||value.exp<=now())throw Error('Invalid session');sessionWrite.run(h,value.id,String(value.name||'Steam').slice(0,100),value.exp)},
+  delete(token){const h=hash(token);if(h)sessionDelete.run(h)},
+  hasNonce(nonce){return !!nonceRead.get(nonce,now())},
+  useNonce(nonce,exp){nonceClean.run(now());return nonceWrite.run(nonce,exp).changes===1},
+  cleanup(){sessionClean.run(now());nonceClean.run(now())}
+ };
  const allow=new Set(admins.filter(id=>/^\d{17}$/.test(id)));
  const authenticated=s=>s&&/^\d{17}$/.test(s.id);
  const timeWindow=20000,hardLimit=300000;
@@ -42,7 +60,7 @@ export function createBeta({path=':memory:',admins=[],now=Date.now}={}){
   if(!authenticated(s)||!allow.has(s.id))return null;
   return {users:db.prepare('SELECT COUNT(*) AS count FROM users').get().count,offers:count.get().count,rounds:db.prepare('SELECT COUNT(*) AS count FROM rounds').get().count,events:db.prepare('SELECT action,created FROM audit ORDER BY id DESC LIMIT 30').all()};
  }
- return {state,offer,admin,close:()=>db.close()};
+ return {state,offer,admin,sessions,close:()=>db.close()};
 }
 export async function readSmallJson(req){
  let size=0;const chunks=[];
