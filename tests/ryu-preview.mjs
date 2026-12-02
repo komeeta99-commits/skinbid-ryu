@@ -23,7 +23,9 @@ try {
     await page.locator('#overview .stage').waitFor({state:'visible'});
     assert.equal(await page.locator('#overview .neo-collection .lot').count(),4);
     assert(await page.locator('#neoAuction').isVisible());
-    assert(await page.evaluate(()=>document.querySelector('.neo-collection').getBoundingClientRect().top<document.querySelector('#neoAuction').getBoundingClientRect().top));
+    assert(await page.evaluate(()=>Boolean(document.querySelector('.neo-collection').compareDocumentPosition(document.querySelector('#neoAuction')) & Node.DOCUMENT_POSITION_FOLLOWING)));
+    assert.equal(await page.locator('.cine-strip-items button').count(),4);
+    if(width>=981)assert.equal(await page.locator('#desktopNav').evaluate(el=>getComputedStyle(el).flexDirection),'row');
     await page.screenshot({path:'artifacts/'+name+'-overview.png',fullPage:true,animations:'disabled'});
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),name+' overview horizontal overflow');
     await page.locator('#overview .neo-collection .lot-art').nth(1).click();
