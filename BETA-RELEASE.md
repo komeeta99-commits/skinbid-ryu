@@ -1,3 +1,8 @@
-# RYU beta — first stage
+# RYU beta — release preparation
 
-Open `/beta` on a test instance. Steam session is reused; login redirects to the main site, then reopen `/beta`. No real payments, skins, prizes, timer or charged bids. The free demo stores offers and audit events in SQLite. Default `:memory:` is temporary; set `RYU_BETA_DB_PATH` to a file on a persistent volume before testing persistence across restarts. Set `RYU_BETA_ADMINS` to comma-separated Steam IDs for read-only admin view. Do not deploy to production until checks pass. Existing homepage and Steam APIs are preserved. Remaining: full integration with existing screens, Telegram authentication, responsive visual QA, persistent sessions, rate limiting and production database review.
+- The original RYU homepage, local concept gallery, Steam inventory and skin inspection remain intact. A compact entry opens the server demo at /beta.
+- Free demo: no purchased points, deductions, prizes, cash or skins. Server round begins on the first offer; the deadline resets to 20 seconds on each accepted higher offer, with a five-minute round cap. These are test defaults, not approved commercial auction terms.
+- Steam OpenID session is reused. Login from /beta returns to /beta; session still expires after restart. Never disclose Steam credentials.
+- SQLite stores rounds, history and audit events. Default :memory: is temporary. Configure RYU_BETA_DB_PATH on a persistent test volume; set RYU_BETA_ADMINS to approved comma-separated Steam IDs for read-only admin access. The persistence test reopens a local file; Railway volume has not been provisioned.
+- Browser preview tests include 320, 390 and 1440 pixel viewports, demo guest state, navigation and existing profile/catalog flows.
+- Remaining: full visual integration across all tabs, Telegram authentication and native WebView verification, durable sessions, security and operational review, commercial compliance. No production deployment or real payments.

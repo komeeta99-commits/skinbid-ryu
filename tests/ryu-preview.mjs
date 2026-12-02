@@ -56,6 +56,15 @@ try {
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),name+' profile horizontal overflow');
     await page.locator('[data-rp-tab="inventory"]').click();
     await page.locator('#steamInventory').waitFor({state:'visible'});
+    await page.locator('.ryu-beta-entry').click();
+    await page.locator('#meta').waitFor({state:'visible'});
+    await page.waitForFunction(()=>document.querySelector('#meta').textContent.includes('Раунд'));
+    assert(await page.locator('#login').isVisible());
+    assert.equal(await page.locator('#login').getAttribute('href'),'/auth/steam?next=beta');
+    assert.equal(await page.locator('#admin').isVisible(),false);
+    assert.equal(await page.locator('#form').isVisible(),false);
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),name+' beta horizontal overflow');
+    await page.screenshot({path:'artifacts/'+name+'-beta.png',fullPage:true,animations:'disabled'});
     await context.close();
   }
   assert.deepEqual(errors,[]);
