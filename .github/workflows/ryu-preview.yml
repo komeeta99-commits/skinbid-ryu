@@ -1,7 +1,7 @@
 name: RYU browser preview
 on:
   push:
-    branches: [design/ryu-preview, design/ryu-neo, design/ryu-cinematic]
+    branches: [design/ryu-preview, design/ryu-neo, design/ryu-cinematic, design/ryu-rounded-gaming]
   workflow_dispatch:
 permissions:
   contents: read
