@@ -51,3 +51,11 @@ hardens corrupted demo storage, escapes history text, handles beta connection
 recovery/admin denial and supports HEAD for static routes. `npm run test:browser`
 now includes edge-preview.mjs. `npm run test:live` is an opt-in guest-only audit.
 See the appended section of BETA-VERIFICATION.md for evidence and limitations.
+
+Staging now exists: https://skinbid-ryu-beta-staging.up.railway.app/ — separate
+Railway project, one 500 MB `/data` volume, app pinned to verified `4d0a97d`.
+Deployment SUCCESS and health 200 observed. Both remote CI runs for that revision
+passed. Draft PR #8 is open against beta/ryu-release-prep. See BETA-RELEASE.md for
+IDs and the volume-permission bootstrap. Still no main merge/production deploy.
+Next: owner Steam login on staging, then authenticated restart/persistence test,
+remote backups/restore, real-device QA and release review. Admin allowlist empty.

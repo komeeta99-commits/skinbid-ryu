@@ -72,3 +72,23 @@ real iOS/Android QA, operational monitoring and privacy/legal review. Telegram
 Mini App and price alerts remain later work, requiring bot configuration and
 separate device validation. The admin interface remains read-only. This candidate
 is not certified as a public beta release.
+
+## Staging provisioned — 2026-12-02
+
+- URL: https://skinbid-ryu-beta-staging.up.railway.app/
+- Separate private Railway project: `skinbid-ryu-staging` (`0ac05882-01ad-43e9-9198-03ec7ac969d8`).
+- Environment: `staging` (`59201697-1c81-4cb7-b062-e1053b39941b`).
+- Service: `skinbid-ryu-beta` (`c5d1ff03-75c6-4c48-a655-13ee10b21f93`).
+- Deployment: `41f85bb4-924d-4a78-81e9-6f3d14bef3e8`, observed SUCCESS.
+- Source pinned to `4d0a97d3c5d3a862f69d4deb53b85289ab7ce64a`; later pushes do not automatically deploy.
+- Exactly one 500 MB volume: `dc0d39e4-d6ae-4816-b7cc-017fa59c1589`, mounted at `/data` in `iad`.
+- App memory limit 0.5 GB, 1 vCPU, sleeping enabled, `/health` healthcheck, bounded restart attempts.
+- Fresh staging-only auth secret configured; no production secrets or data copied; admin allowlist empty.
+- Railway mounts volumes as root. The staging start command sets `/data` ownership to UID/GID 1000 and mode 0700, then uses `su` to run Node as the image's `node` user. `RAILWAY_RUN_UID=0` is used only for that startup permission step. Do not remove the privilege drop.
+- CI for application revision: push run 46896753464 and PR run 46896804778 both SUCCESS.
+- Draft review: https://github.com/komeeta99-commits/skinbid-ryu/pull/8 (targets the existing beta preparation branch; nothing merged into main).
+
+Production project/service/domain remain unchanged. Live Steam login, authenticated
+restart persistence, remote backup/restore and real-device QA still need verification.
+Provider-managed manual/scheduled backups require Pro; no plan upgrade is authorized
+or performed. Do not announce public-beta readiness before these gates pass.
