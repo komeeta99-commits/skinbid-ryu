@@ -1,10 +1,13 @@
 import http from 'node:http';
 import crypto from 'node:crypto';
 import {readFileSync} from 'node:fs';
+import {createBeta,readSmallJson} from './beta.mjs';
 const port=Number(process.env.PORT||3000);
 const base=new URL(process.env.PUBLIC_URL||(process.env.RAILWAY_PUBLIC_DOMAIN?'https://'+process.env.RAILWAY_PUBLIC_DOMAIN:'http://localhost:'+port)),origin=base.origin;
 if(base.pathname!=='/'||(!['localhost','127.0.0.1'].includes(base.hostname)&&base.protocol!=='https:')) throw Error('PUBLIC_URL must be an HTTPS origin');
 const secure=base.protocol==='https:', steam='https://steamcommunity.com/openid/login', sessions=new Map(), pending=new Map(), nonceUsed=new Map(), inventoryCache=new Map(), inflight=new Map();
+const beta=createBeta({path:process.env.RYU_BETA_DB_PATH||':memory:',admins:(process.env.RYU_BETA_ADMINS||'').split(',').map(x=>x.trim())});
+const betaPage=readFileSync(new URL('./beta.html',import.meta.url)),betaClient=readFileSync(new URL('./beta-client.js',import.meta.url));
 const html=readFileSync(new URL('./index.html',import.meta.url));
 const random=()=>crypto.randomBytes(32).toString('hex');
 const authSecret=process.env.RYU_AUTH_SECRET||random();
@@ -99,6 +102,10 @@ async function getInventory(id){
  }const data={items,partial};inventoryCache.set(id,{data,exp:Date.now()+60000});return data;})();inflight.set(id,job);try{return await job}finally{inflight.delete(id)}
 }
 http.createServer(async(req,res)=>{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin');res.setHeader('X-Frame-Options','DENY');let u;try{u=new URL(req.url,origin);if(u.origin!==origin)return json(res,400,{error:'Invalid URL'});const path=u.pathname,s=getSession(req);
+ if(req.method==='GET'&&(path==='/beta'||path==='/beta/app.js')){res.writeHead(200,{'Content-Type':path==='/beta'?'text/html; charset=utf-8':'text/javascript; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; style-src 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"});return res.end(path==='/beta'?betaPage:betaClient)}
+ if(req.method==='GET'&&path==='/api/beta/state')return json(res,200,beta.state(s));
+ if(req.method==='GET'&&path==='/api/beta/admin'){const data=beta.admin(s);return data?json(res,200,data):json(res,403,{error:'Forbidden'})}
+ if(req.method==='POST'&&path==='/api/beta/offer'){if(!s)return json(res,401,{error:'Войдите через Steam.'});if(req.headers.origin!==origin||req.headers['x-skinbid-request']!=='beta-offer'||!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return json(res,403,{error:'Forbidden'});const body=await readSmallJson(req);const result=beta.offer(s,body?.amount);return json(res,result.status,result.data||{error:result.error})}
  if(req.method==='GET'&&path==='/health')return json(res,200,{ok:true});
  if(req.method==='GET'&&path==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});return res.end(html)}
  if(req.method==='GET'&&path==='/api/session')return json(res,200,{providers:{steam:true},user:s?{provider:'steam',id:s.id,name:s.name}:null});

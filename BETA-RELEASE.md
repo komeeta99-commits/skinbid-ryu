@@ -1,0 +1,3 @@
+# RYU beta — first stage
+
+Open `/beta` on a test instance. Steam session is reused; login redirects to the main site, then reopen `/beta`. No real payments, skins, prizes, timer or charged bids. The free demo stores offers and audit events in SQLite. Default `:memory:` is temporary; set `RYU_BETA_DB_PATH` to a file on a persistent volume before testing persistence across restarts. Set `RYU_BETA_ADMINS` to comma-separated Steam IDs for read-only admin view. Do not deploy to production until checks pass. Existing homepage and Steam APIs are preserved. Remaining: full integration with existing screens, Telegram authentication, responsive visual QA, persistent sessions, rate limiting and production database review.
