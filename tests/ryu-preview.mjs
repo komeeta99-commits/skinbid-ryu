@@ -1,0 +1,45 @@
+import { chromium } from 'playwright';
+import { mkdir } from 'node:fs/promises';
+import { spawn } from 'node:child_process';
+import assert from 'node:assert/strict';
+const origin='http://127.0.0.1:3917';
+const server=spawn(process.execPath,['server.mjs'],{env:{PATH:process.env.PATH,PORT:'3917',PUBLIC_URL:origin},stdio:'inherit'});
+let browser;
+try {
+  for(let i=0;i<60;i++){
+    try {const r=await fetch(origin+'/health');if(r.ok)break;}catch{}
+    if(i===59)throw Error('Local server unavailable');
+    await new Promise(r=>setTimeout(r,150));
+  }
+  await mkdir('artifacts',{recursive:true});
+  browser=await chromium.launch({headless:true});
+  const errors=[];
+  for(const [name,width,height] of [['mobile',390,844],['desktop',1440,900],['small-mobile',320,740]]){
+    const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,isMobile:width<500,hasTouch:width<500,reducedMotion:'reduce'});
+    await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+    const page=await context.newPage();
+    page.on('pageerror',e=>errors.push(name+': '+e.message));
+    await page.goto(origin,{waitUntil:'domcontentloaded'});
+    await page.locator('#overview .stage').waitFor({state:'visible'});
+    await page.screenshot({path:'artifacts/'+name+'-overview.png',fullPage:true,animations:'disabled'});
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),name+' overview horizontal overflow');
+    const nav=width<981?'#mobileNav':'#desktopNav';
+    await page.locator(nav+' [data-page="catalog"]').click();
+    await page.locator('#searchInput').waitFor({state:'visible'});
+    await page.screenshot({path:'artifacts/'+name+'-catalog.png',fullPage:true,animations:'disabled'});
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),name+' catalog horizontal overflow');
+    await page.locator('#searchInput').fill('zz_no_match_zz');
+    await page.locator('#results .empty').waitFor({state:'visible'});
+    await page.locator(nav+' [data-page="profile"]').click();
+    await page.locator('#modal').waitFor({state:'visible'});
+    await page.screenshot({path:'artifacts/'+name+'-steam-dialog.png',animations:'disabled'});
+    await page.locator('#closeModal').click();
+    await page.locator('#modal').waitFor({state:'hidden'});
+    await context.close();
+  }
+  assert.deepEqual(errors,[]);
+  console.log('Browser smoke tests passed.');
+} finally {
+  if(browser)await browser.close();
+  server.kill();
+}
