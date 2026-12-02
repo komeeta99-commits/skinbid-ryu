@@ -1,7 +1,7 @@
 name: RYU browser preview
 on:
   push:
-    branches: [design/ryu-preview]
+    branches: [design/ryu-preview, design/ryu-neo]
   workflow_dispatch:
 permissions:
   contents: read

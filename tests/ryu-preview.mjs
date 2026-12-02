@@ -21,8 +21,16 @@ try {
     page.on('pageerror',e=>errors.push(name+': '+e.message));
     await page.goto(origin,{waitUntil:'domcontentloaded'});
     await page.locator('#overview .stage').waitFor({state:'visible'});
+    assert.equal(await page.locator('#overview .neo-collection .lot').count(),4);
+    assert(await page.locator('#neoAuction').isVisible());
+    assert(await page.evaluate(()=>document.querySelector('.neo-collection').getBoundingClientRect().top<document.querySelector('#neoAuction').getBoundingClientRect().top));
     await page.screenshot({path:'artifacts/'+name+'-overview.png',fullPage:true,animations:'disabled'});
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),name+' overview horizontal overflow');
+    await page.locator('#overview .neo-collection .lot-art').nth(1).click();
+    assert.match(await page.locator('#neoAuction .panel h2').textContent(),/Golden Wave/);
+    await page.locator('#neoAuction [data-act="bid"]').click();
+    await page.locator('#modal').waitFor({state:'visible'});
+    await page.locator('#closeModal').click();
     const nav=width<981?'#mobileNav':'#desktopNav';
     await page.locator(nav+' [data-page="catalog"]').click();
     await page.locator('#searchInput').waitFor({state:'visible'});
@@ -35,6 +43,17 @@ try {
     await page.screenshot({path:'artifacts/'+name+'-steam-dialog.png',animations:'disabled'});
     await page.locator('#closeModal').click();
     await page.locator('#modal').waitFor({state:'hidden'});
+    // Mock authenticated session and inventory locally, without Steam or real credentials.
+    await page.route('**/api/session',route=>route.fulfill({json:{providers:{steam:true},user:{provider:'steam',id:'76561198000000000',name:'Preview user'}}}));
+    await page.route('**/api/inventory',route=>route.fulfill({json:{items:[],partial:false}}));
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>!document.body.classList.contains('guest'));
+    await page.locator(nav+' [data-page="profile"]').click();
+    await page.locator('#rpRoot').waitFor({state:'visible'});
+    await page.screenshot({path:'artifacts/'+name+'-profile.png',fullPage:true,animations:'disabled'});
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),name+' profile horizontal overflow');
+    await page.locator('[data-rp-tab="inventory"]').click();
+    await page.locator('#steamInventory').waitFor({state:'visible'});
     await context.close();
   }
   assert.deepEqual(errors,[]);
