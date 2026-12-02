@@ -15,3 +15,6 @@ Preserve Steam OpenID, inventory and pricing APIs, session safeguards, accessibi
 The wallet and auction simulations are browser-local demos. Never present them as real money or server-backed transactions. Label missing data and unavailable 3D assets honestly.
 Do not expose secrets, bypass authorization, alter user balances, or grant new third-party access for UI work.
 No real payments or production deployment without explicit authorization.
+
+## Current development handoff
+Read `CODEX-HANDOFF.md` before continuing the beta release. Treat the handoff's test status as a snapshot and verify current CI. Preserve approved Soft Premium Gaming design and free demo boundaries.
