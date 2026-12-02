@@ -4,10 +4,14 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.16"
   },
   "scripts": {
     "start": "node server.mjs",
-    "check": "node --check server.mjs && node --check beta.mjs && node --check beta-client.js && node --test tests/beta.test.mjs"
+    "check": "node --check server.mjs && node --check beta.mjs && node --check beta-client.js && node --check collection-chart.js && node scripts/check-inline.mjs && node --test tests/*.test.mjs",
+    "test:browser": "node tests/ryu-preview.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.58.2"
   }
 }

@@ -25,3 +25,22 @@ Russian-first interface; mobile-first, desktop responsive. Preserve original RYU
 
 ## Workflow
 Node >=22. npm run check; npm start. Inspect workflow .github/workflows/ryu-preview.yml. Browser tests at 320, 390 and 1440 widths; use more real-device/viewport checks as needed. Work from beta, commit in separate branch/PR, report exact files, tests, screenshots and known blockers in Russian. Do not deploy or merge into main until explicitly approved. See BETA-RELEASE.md for environment details.
+
+## Continuation: beta hardening (2026-12-02)
+
+Work branch: `beta/ryu-beta-hardening`, based on `d578b70`. Original pending CI
+46890149718 is now confirmed successful. Priority 1 fixes cover expired-session UI,
+dynamic quote sorting, retrying price checks, seven-day physical quote cleanup,
+quote-kind schema migration, private DB permissions and bounded inventory cache.
+Added a real observation chart with gaps, separate median/lowest series and an
+accessible data table. Fixed inherited mobile hero height specificity conflict.
+
+`npm run check` now also checks inline homepage JS and runs HTTP integration tests.
+Playwright is pinned in the lockfile; CI handles beta branches and pull requests.
+`scripts/backup.mjs` creates an exclusive, integrity-checked SQLite snapshot.
+See BETA-RELEASE.md for restore/rollback and outstanding public-beta gates. No
+production deploy, main merge, paid staging resource or real Steam trade performed.
+
+Verified continuation: 7 checks pass on Node 22.23.5; Playwright passes at all five
+viewport sizes. Screenshots reviewed for desktop and 320/375/390px mobile. Full
+verification and unresolved release gates: BETA-VERIFICATION.md.

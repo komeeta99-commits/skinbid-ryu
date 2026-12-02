@@ -1,6 +1,9 @@
 import {DatabaseSync} from 'node:sqlite';
 import {createHash} from 'node:crypto';
+import {openSync,closeSync,chmodSync} from 'node:fs';
 export function createBeta({path=':memory:',admins=[],now=Date.now}={}){
+ // A file-backed beta contains personal data and session hashes. Fail closed on permission errors.
+ if(path!==':memory:'){const fd=openSync(path,'a',0o600);closeSync(fd);chmodSync(path,0o600)}
  const db=new DatabaseSync(path);
  db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=3000; CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,name TEXT NOT NULL,seen INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS offers(id INTEGER PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),amount INTEGER NOT NULL,created INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,user_id TEXT NOT NULL,action TEXT NOT NULL,created INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS rounds(id INTEGER PRIMARY KEY,opened INTEGER NOT NULL,deadline INTEGER NOT NULL,hard_end INTEGER NOT NULL,highest INTEGER NOT NULL);');
  if(!db.prepare('PRAGMA table_info(offers)').all().some(c=>c.name==='round_id'))db.exec('ALTER TABLE offers ADD COLUMN round_id INTEGER REFERENCES rounds(id)');
@@ -56,7 +59,13 @@ export function createBeta({path=':memory:',admins=[],now=Date.now}={}){
    insert.run(s.id,amount,at,id);audit.run(s.id,'demo_offer',at);db.exec('COMMIT');return {status:200,data:state(s)};
   }catch(e){try{db.exec('ROLLBACK')}catch{}throw e}
  }
- db.exec('CREATE TABLE IF NOT EXISTS collection_favorites(user_id TEXT NOT NULL,asset_id TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(user_id,asset_id)); CREATE TABLE IF NOT EXISTS market_observations(market_name TEXT NOT NULL,hour INTEGER NOT NULL,cents INTEGER NOT NULL,kind TEXT NOT NULL,PRIMARY KEY(market_name,hour));');
+ db.exec('CREATE TABLE IF NOT EXISTS collection_favorites(user_id TEXT NOT NULL,asset_id TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(user_id,asset_id)); CREATE TABLE IF NOT EXISTS market_observations(market_name TEXT NOT NULL,hour INTEGER NOT NULL,cents INTEGER NOT NULL,kind TEXT NOT NULL,PRIMARY KEY(market_name,hour,kind));');
+ // Preserve existing observations when upgrading the earlier hourly schema.
+ if(db.prepare('PRAGMA table_info(market_observations)').all().find(c=>c.name==='kind').pk===0){db.exec('BEGIN IMMEDIATE; ALTER TABLE market_observations RENAME TO market_observations_old; CREATE TABLE market_observations(market_name TEXT NOT NULL,hour INTEGER NOT NULL,cents INTEGER NOT NULL,kind TEXT NOT NULL,PRIMARY KEY(market_name,hour,kind)); INSERT INTO market_observations SELECT * FROM market_observations_old; DROP TABLE market_observations_old; COMMIT;')}
+ db.exec('CREATE INDEX IF NOT EXISTS market_observations_hour ON market_observations(hour)');
+ const expireObservations=db.prepare('DELETE FROM market_observations WHERE hour<?');
+ function cleanup(){sessions.cleanup();expireObservations.run(Math.floor((now()-7*86400000)/3600000)*3600000)}
+ cleanup();
  const favoriteList=db.prepare('SELECT asset_id AS id FROM collection_favorites WHERE user_id=? ORDER BY created DESC LIMIT 500');
  const favoriteAdd=db.prepare('INSERT OR IGNORE INTO collection_favorites(user_id,asset_id,created) VALUES(?,?,?)');
  const favoriteRemove=db.prepare('DELETE FROM collection_favorites WHERE user_id=? AND asset_id=?');
@@ -71,14 +80,14 @@ export function createBeta({path=':memory:',admins=[],now=Date.now}={}){
   return {status:200,data:{ids:favorites(s)}};
  }
  const saveObservation=db.prepare('INSERT OR IGNORE INTO market_observations(market_name,hour,cents,kind) VALUES(?,?,?,?)');
- const observations=db.prepare('SELECT hour AS at,cents,kind FROM market_observations WHERE market_name=? AND hour>=? ORDER BY hour DESC LIMIT 168');
- function observePrice(name,q){if(typeof name!=='string'||!name||name.length>300||q?.status!=='ok'||q.currency!=='USD')return;const raw=q.median||q.lowest; if(typeof raw!=='string'||!/^\s*(?:US)?\$\s*[\d,]+(?:\.\d{1,2})?\s*$/.test(raw))return;const cents=Math.round(Number(raw.replace(/[^\d.]/g,''))*100);if(!Number.isSafeInteger(cents)||cents<0)return;const at=Date.parse(q.checkedAt);if(!Number.isFinite(at)||Math.abs(at-now())>3600000)return;saveObservation.run(name,Math.floor(at/3600000)*3600000,cents,q.median?'median':'lowest')}
+ const observations=db.prepare('SELECT hour AS at,cents,kind FROM market_observations WHERE market_name=? AND hour>=? ORDER BY hour DESC,kind LIMIT 336');
+ function observePrice(name,q){if(typeof name!=='string'||!name||name.length>300||q?.status!=='ok'||q.currency!=='USD')return;const raw=q.median||q.lowest; if(typeof raw!=='string'||!/^\s*(?:US)?\$\s*[\d,]+(?:\.\d{1,2})?\s*$/.test(raw))return;const cents=Math.round(Number(raw.replace(/[^\d.]/g,''))*100);if(!Number.isSafeInteger(cents)||cents<0)return;const at=Date.parse(q.checkedAt);if(!Number.isFinite(at)||Math.abs(at-now())>3600000)return;cleanup();saveObservation.run(name,Math.floor(at/3600000)*3600000,cents,q.median?'median':'lowest')}
  function priceHistory(name){return observations.all(name,now()-7*86400000).reverse()}
  function admin(s){
   if(!authenticated(s)||!allow.has(s.id))return null;
   return {users:db.prepare('SELECT COUNT(*) AS count FROM users').get().count,offers:count.get().count,rounds:db.prepare('SELECT COUNT(*) AS count FROM rounds').get().count,events:db.prepare('SELECT action,created FROM audit ORDER BY id DESC LIMIT 30').all()};
  }
- return {state,offer,admin,sessions,favorites,setFavorite,observePrice,priceHistory,close:()=>db.close()};
+ return {state,offer,admin,sessions,cleanup,favorites,setFavorite,observePrice,priceHistory,close:()=>db.close()};
 }
 export async function readSmallJson(req){
  let size=0;const chunks=[];

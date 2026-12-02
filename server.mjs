@@ -8,6 +8,7 @@ if(base.pathname!=='/'||(!['localhost','127.0.0.1'].includes(base.hostname)&&bas
 const secure=base.protocol==='https:', steam='https://steamcommunity.com/openid/login', pending=new Map(), inventoryCache=new Map(), inflight=new Map();
 const beta=createBeta({path:process.env.RYU_BETA_DB_PATH||':memory:',admins:(process.env.RYU_BETA_ADMINS||'').split(',').map(x=>x.trim())});
 const sessions=beta.sessions;
+const chartClient=readFileSync(new URL('./collection-chart.js',import.meta.url));
 const betaPage=readFileSync(new URL('./beta.html',import.meta.url)),betaClient=readFileSync(new URL('./beta-client.js',import.meta.url));
 const html=readFileSync(new URL('./index.html',import.meta.url),'utf8').replace('<main class="main" id="main">','<main class="main" id="main"><a class="ryu-beta-entry" href="/beta"><span>RYŪ / BETA</span><strong>Серверный демо-аукцион →</strong></a>').replace('</head>','<style>.ryu-beta-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;margin:0 0 18px;min-height:48px;border-radius:14px;background:#28282d;color:#f1ede7;text-decoration:none;font-size:13px}.ryu-beta-entry span{font-size:10px;letter-spacing:1.2px;color:#d4b68f;white-space:nowrap}.ryu-beta-entry strong{font-weight:650;text-align:right}.ryu-beta-entry:focus-visible{outline:2px solid #d4b68f;outline-offset:3px}@media(max-width:420px){.ryu-beta-entry{gap:8px;padding:10px 12px;font-size:12px}}</style></head>');
 const random=()=>crypto.randomBytes(32).toString('hex');
@@ -21,7 +22,7 @@ const json=(res,status,value)=>{res.writeHead(status,{'Content-Type':'applicatio
 const redirect=(res,url,cookies)=>{res.writeHead(303,{'Location':url,'Cache-Control':'no-store, private, max-age=0',...(cookies?{'Set-Cookie':cookies}:{})});res.end()};
 const authFail=(res,code)=>redirect(res,'/?steam='+code,[setCookie('ryu_pending','',0),setCookie('ryu_beta_return','',0)]);
 const getSession=req=>{const s=sessions.get(cookie(req,'ryu_session'));return s&&s.exp>Date.now()?s:null};
-setInterval(()=>{sessions.cleanup();for(const map of [pending,inventoryCache])for(const [k,v] of map)if(v.exp<Date.now())map.delete(k)},60000).unref();
+setInterval(()=>{beta.cleanup();for(const map of [pending,inventoryCache])for(const [k,v] of map)if(v.exp<Date.now())map.delete(k)},60000).unref();
 async function verifyOpenId(q,returnTo){
  const namespace='http://specs.openid.net/auth/2.0';
  if(q.get('openid.ns')!==namespace||q.get('openid.mode')!=='id_res'||q.get('openid.op_endpoint')!==steam||q.get('openid.return_to')!==returnTo)return null;
@@ -100,9 +101,10 @@ async function getInventory(id){
   const properties=new Map((v.asset_properties||[]).map(p=>[String(p.assetid),p]));
   for(const a of v.assets||[]){const d=descriptions.get(a.classid+':'+a.instanceid);if(!d||!/^\d+$/.test(a.assetid)||seen.has(a.assetid))continue;seen.add(a.assetid);const tag=k=>(d.tags||[]).find(t=>t.category===k)?.localized_tag_name||'';const icon=String(d.icon_url||'');const large=String(d.icon_url_large||icon);const skin=readSkinProperties(a,properties.get(String(a.assetid)),d,id);items.push({id:String(a.assetid),name:String(d.market_hash_name||d.name||'CS2 item'),marketName:String(d.market_hash_name||''),rarity:tag('Rarity'),wear:tag('Exterior'),type:tag('Type'),collection:tag('ItemSet'),quality:tag('Quality'),tradable:Number(d.tradable)===1,marketable:Number(d.marketable)===1,image:/^[A-Za-z0-9_\-/]+$/.test(icon)?'https://community.akamai.steamstatic.com/economy/image/'+icon:'',imageLarge:/^[A-Za-z0-9_\-/]+$/.test(large)?'https://community.akamai.steamstatic.com/economy/image/'+large:'',...skin});}
   if(!v.more_items){partial=false;break}partial=true;const next=String(v.last_assetid||'');if(!/^\d+$/.test(next)||next===cursor)break;cursor=next;
- }const data={items,partial};inventoryCache.set(id,{data,exp:Date.now()+60000});return data;})();inflight.set(id,job);try{return await job}finally{inflight.delete(id)}
+ }const data={items,partial};if(inventoryCache.size>=500)inventoryCache.delete(inventoryCache.keys().next().value);inventoryCache.set(id,{data,exp:Date.now()+60000});return data;})();inflight.set(id,job);try{return await job}finally{inflight.delete(id)}
 }
 http.createServer(async(req,res)=>{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin');res.setHeader('X-Frame-Options','DENY');let u;try{u=new URL(req.url,origin);if(u.origin!==origin)return json(res,400,{error:'Invalid URL'});const path=u.pathname,s=getSession(req);
+ if(req.method==='GET'&&path==='/collection-chart.js'){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-cache'});return res.end(chartClient)}
  if(req.method==='GET'&&(path==='/beta'||path==='/beta/app.js')){res.writeHead(200,{'Content-Type':path==='/beta'?'text/html; charset=utf-8':'text/javascript; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; style-src 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"});return res.end(path==='/beta'?betaPage:betaClient)}
  if(req.method==='GET'&&path==='/api/beta/state')return json(res,200,beta.state(s));
  if(req.method==='GET'&&path==='/api/beta/admin'){const data=beta.admin(s);return data?json(res,200,data):json(res,403,{error:'Forbidden'})}

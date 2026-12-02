@@ -14,7 +14,7 @@ try {
   await mkdir('artifacts',{recursive:true});
   browser=await chromium.launch({headless:true});
   const errors=[];
-  for(const [name,width,height] of [['mobile',390,844],['desktop',1440,900],['small-mobile',320,740]]){
+  for(const [name,width,height] of [['mobile',390,844],['mobile-375',375,812],['mobile-430',430,932],['desktop',1440,900],['small-mobile',320,740]]){
     const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,isMobile:width<500,hasTouch:width<500,reducedMotion:'reduce'});
     await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
     const page=await context.newPage();
@@ -23,6 +23,7 @@ try {
     await page.locator('#overview .stage').waitFor({state:'visible'});
     assert.equal(await page.locator('#overview .neo-collection .lot').count(),4);
     assert(await page.locator('#neoAuction').isVisible());
+    if(width<=600)assert(await page.evaluate(()=>document.querySelector('.cine-feature').getBoundingClientRect().bottom+8<=document.querySelector('.cine-hero-copy').getBoundingClientRect().top),'Hero text blocks overlap');
     assert(await page.evaluate(()=>Boolean(document.querySelector('.neo-collection').compareDocumentPosition(document.querySelector('#neoAuction')) & Node.DOCUMENT_POSITION_FOLLOWING)));
     assert.equal(await page.locator('.cine-strip-items button').count(),4);
     if(width>=981)assert.equal(await page.locator('#desktopNav').evaluate(el=>getComputedStyle(el).flexDirection),'row');
@@ -47,6 +48,7 @@ try {
     await page.locator('#modal').waitFor({state:'hidden'});
     // Mock authenticated session and inventory locally, without Steam or real credentials.
     await page.route('**/api/session',route=>route.fulfill({json:{providers:{steam:true},user:{provider:'steam',id:'76561198000000000',name:'Preview user'}}}));
+    await page.route('**/api/collection/favorites',route=>route.fulfill({json:{ids:[]}}));
     await page.route('**/api/inventory',route=>route.fulfill({json:{items:[],partial:false}}));
     await page.reload({waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>!document.body.classList.contains('guest'));
@@ -56,6 +58,69 @@ try {
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),name+' profile horizontal overflow');
     await page.locator('[data-rp-tab="inventory"]').click();
     await page.locator('#steamInventory').waitFor({state:'visible'});
+    // Authenticated collector journeys with deterministic upstream responses.
+    let favoritesFail=true,saveFail=true,ids=[];
+    await page.route('**/api/collection/favorites',async route=>{
+      if(route.request().method()==='POST'){
+        if(saveFail)return route.fulfill({status:503,json:{error:'Не удалось сохранить.'}});
+        const body=route.request().postDataJSON();ids=body.selected?[body.id]:[];
+      }else if(favoritesFail)return route.fulfill({status:503,json:{error:'Нет связи'}});
+      return route.fulfill({json:{ids}});
+    });
+    const items=[['101','Недорогой скин'],['102','Дорогой скин'],['103','Без цены']].map(([id,name])=>({id,name,marketName:name,tradable:true,marketable:true,wear:'Factory New',rarity:'Covert',float:0.01}));
+    await page.route('**/api/inventory',route=>route.fulfill({json:{items,partial:true}}));
+    const at=Date.UTC(2026,11,2,12);let quoteRequests=0;
+    await page.route('**/api/inventory/price?*',async route=>{
+      quoteRequests++;const id=new URL(route.request().url()).searchParams.get('asset');
+      await new Promise(r=>setTimeout(r,150));
+      return route.fulfill({json:id==='103'?{status:'no_price',history:[]}:{status:'ok',currency:'USD',median:id==='101'?'$2.00':'$20.00',checkedAt:new Date(at).toISOString(),history:[{at:at-10800000,cents:100,kind:'median'},{at:at-7200000,cents:200,kind:'median'},{at,cents:300,kind:'median'},{at,cents:150,kind:'lowest'}]}});
+    });
+    await page.locator('#collectionReload').click();
+    await page.waitForFunction(()=>document.querySelector('#collectionStatus').textContent.includes('Не удалось'));
+    favoritesFail=false;
+    await page.locator('#collectionReload').click();
+    await page.locator('#invReload').click();
+    await page.waitForFunction(()=>document.querySelectorAll('[data-skin-asset]').length===3);
+    await page.locator('#collectionSort').selectOption('high');
+    await page.locator('[data-skin-asset="102"]').scrollIntoViewIfNeeded();
+    await page.waitForFunction(()=>document.querySelector('[data-skin-quote="102"]').textContent==='$20.00');
+    await page.locator('[data-skin-asset="101"]').scrollIntoViewIfNeeded();
+    await page.waitForFunction(()=>document.querySelector('[data-skin-quote="101"]').textContent==='$2.00');
+    await page.waitForFunction(()=>document.querySelector('[data-skin-asset]').dataset.skinAsset==='102');
+    await page.locator('[data-collection-fav="101"]').click();
+    await page.waitForFunction(()=>document.querySelector('#collectionStatus').textContent==='Не удалось сохранить.');
+    assert.equal(await page.locator('[data-collection-fav="101"]').getAttribute('aria-pressed'),'false');
+    saveFail=false;await page.locator('[data-collection-fav="101"]').click();
+    await page.waitForFunction(()=>document.querySelector('[data-collection-fav="101"]').getAttribute('aria-pressed')==='true');
+    await page.locator('#collectionOnly').check();
+    assert.equal(await page.locator('[data-skin-asset]').count(),1);
+    await page.locator('#collectionOnly').uncheck();
+    await page.locator('#collectionSort').selectOption('low');
+    assert.equal(await page.locator('[data-skin-asset]').first().getAttribute('data-skin-asset'),'101');
+    assert.equal(await page.locator('[data-skin-asset]').last().getAttribute('data-skin-asset'),'103');
+    await page.locator('[data-inv-item="102"]').click();
+    await page.locator('.collection-chart').waitFor({state:'visible'});
+    assert.equal(await page.locator('.collection-chart circle').count(),4);
+    // Only adjacent observations of the same kind connect: never bridge missing hours.
+    assert.equal(await page.locator('.collection-chart line[stroke-width="2"]').count(),1);
+    const beforeRefresh=quoteRequests;
+    await page.locator('#skinRefreshPrice').click();
+    await page.waitForFunction(()=>!document.querySelector('#skinRefreshPrice').disabled);
+    assert(quoteRequests>beforeRefresh,'Price refresh must request data again');
+    await page.locator('#collectionPriceHistory summary').click();
+    assert.equal(await page.locator('.collection-history-table tbody tr').count(),4);
+    assert(await page.evaluate(()=>document.querySelector('#modal').scrollWidth<=document.querySelector('#modal').clientWidth+1));
+    await page.screenshot({path:'artifacts/'+name+'-price-history.png',fullPage:true,animations:'disabled'});
+    await page.keyboard.press('Escape');
+    await page.locator('#modal').waitFor({state:'hidden'});
+    await page.route('**/api/inventory',route=>route.fulfill({status:403,json:{error:'Инвентарь закрыт. Проверь настройки приватности.'}}));
+    await page.locator('#invReload').click();
+    await page.waitForFunction(()=>document.querySelector('#invStatus').textContent.includes('Инвентарь закрыт'));
+    assert.equal(await page.locator('#invReload').isEnabled(),true);
+    await page.route('**/api/session',route=>route.fulfill({json:{providers:{steam:true},user:null}}));
+    await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+    await page.waitForFunction(()=>document.body.classList.contains('guest'));
+    assert.equal(await page.locator('#profile').textContent(),'');
     await page.locator('.ryu-beta-entry').click();
     await page.locator('#meta').waitFor({state:'visible'});
     await page.waitForFunction(()=>document.querySelector('#meta').textContent.includes('Раунд'));
