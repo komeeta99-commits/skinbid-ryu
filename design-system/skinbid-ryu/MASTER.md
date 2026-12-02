@@ -1,0 +1,34 @@
+# SkinBid RYU — master design system
+
+Status: project-specific proposed baseline; preserve currently approved brand assets. This document does not change application CSS or certify accessibility.
+
+## Art direction
+Japanese noir, editorial CS2 marketplace: restrained charcoal, warm off-white, vermilion and muted gold. Skin art is the focal point, not UI decoration. Avoid competing gradients, excessive outlines, nested boxes, detached logo layers and exaggerated neon. Use one dominant action per view.
+
+## Tokens
+Baseline colors taken from the current neutral RYU CSS in index.html:
+- Background: #111214; surface: #191a1d; elevated surface: #202124.
+- Text: #f4f1eb; secondary: #a9a6a2.
+- Brand accent: #cd4a40; decorative gold: #c8a572.
+- Accent and gold are not automatically accessible text colors; verify each actual foreground/background pair. Separate status colors from brand colors, pair color with text/icons.
+- Font: Inter if actually available, then system-ui / -apple-system / Segoe UI / Arial. Verify Cyrillic glyph coverage; do not assume remote fonts load.
+- Proposed scale: 12–14 px metadata, 16 px normal body and mobile input text, 20–24 px section titles, 28–48 px page titles. Use tabular numerals for prices.
+- Spacing scale: 4, 8, 12, 16, 24, 32, 48 px. Radius: 10–12 controls, 16–20 cards, 24 only for major surfaces. Use whitespace and surface contrast instead of ubiquitous borders.
+
+## Layout and interactions
+- Mobile-first, responsive fluid widths; no horizontal page overflow at 320 CSS px except deliberately scrollable components. Keep text zoom and pinch zoom enabled.
+- Target 44×44 CSS px touch areas, at least 8 px separation when practical. Respect safe-area insets. Keep primary mobile navigation at five or fewer destinations, group secondary actions.
+- Maintain visible keyboard focus, semantic labels, meaningful image alt text, dialogs with focus management and Escape support, and minimum 4.5:1 normal-text contrast / 3:1 large-text contrast; test rather than assume.
+- Motion defaults: 150–220 ms for feedback and 220–350 ms for larger transitions, transform/opacity where appropriate, respect prefers-reduced-motion. No endless distracting animations in lists.
+- Reserve image space, lazy-load noncritical assets, avoid duplicating large inline assets or CSS. Maintain performance on mobile.
+
+## Screen guidance
+- Authentication: Steam is the primary entry, one clear action, explicit status and error handling; never collect Steam passwords directly.
+- Marketplace/catalog: compact responsive cards, readable skin names, real rarity and prices with source/time when available, clear filters and sorting. Explicit demo labels on simulated lots.
+- Auction: separate status, bid amount and rules; show confirmation, loading and error states; do not imply real funds while the backend is absent.
+- Inventory: ownership from server session, large image in detail view, clear float/pattern labels and unavailable states; show real 360° inspection only if the underlying viewer supports it.
+- Profile: coherent avatar, header, inventory highlights, editable preferences; keep profile themes scoped and legible, never change global design inadvertently.
+- Wallet: clearly identify demo balance; do not present localStorage as secure financial storage.
+
+## Pre-delivery gate
+Check navigation, login UI, inventory loading/error/empty states, price/float availability, dialogs, mobile safe areas, keyboard navigation, contrast and reduced motion. Verify 320–430px mobile and desktop layouts; capture screenshots if tooling supports it. Run npm run check and available automated tests. Record missing checks. No unapproved production deployment.
