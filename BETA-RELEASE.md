@@ -8,3 +8,5 @@
 - Remaining: full visual integration across all tabs, Telegram authentication and native WebView verification, security and operational review, commercial compliance. No production deployment or real payments.
 
 - Session tokens are stored as SHA-256 hashes, not plaintext. Expired sessions and replay nonces are removed; logout revokes the stored token. The file-backed session and nonce restart behavior is covered by a test. Keep RYU_AUTH_SECRET stable via a server-side secret for in-progress login callbacks. Production volume permissions and live Steam login remain unverified.
+
+- Collector tools: account-scoped favorites for owned Steam inventory items, price sorting and priced-item subtotal with coverage, top three quoted items, and hourly observed USD quotes from Steam price requests (last seven days; no invented historical data or sales history). Storage requires a persistent file. No background monitoring, push alerts or other-market integrations yet.

@@ -56,11 +56,29 @@ export function createBeta({path=':memory:',admins=[],now=Date.now}={}){
    insert.run(s.id,amount,at,id);audit.run(s.id,'demo_offer',at);db.exec('COMMIT');return {status:200,data:state(s)};
   }catch(e){try{db.exec('ROLLBACK')}catch{}throw e}
  }
+ db.exec('CREATE TABLE IF NOT EXISTS collection_favorites(user_id TEXT NOT NULL,asset_id TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(user_id,asset_id)); CREATE TABLE IF NOT EXISTS market_observations(market_name TEXT NOT NULL,hour INTEGER NOT NULL,cents INTEGER NOT NULL,kind TEXT NOT NULL,PRIMARY KEY(market_name,hour));');
+ const favoriteList=db.prepare('SELECT asset_id AS id FROM collection_favorites WHERE user_id=? ORDER BY created DESC LIMIT 500');
+ const favoriteAdd=db.prepare('INSERT OR IGNORE INTO collection_favorites(user_id,asset_id,created) VALUES(?,?,?)');
+ const favoriteRemove=db.prepare('DELETE FROM collection_favorites WHERE user_id=? AND asset_id=?');
+ const favoriteCount=db.prepare('SELECT COUNT(*) AS n FROM collection_favorites WHERE user_id=?');
+ const favoriteExists=db.prepare('SELECT 1 FROM collection_favorites WHERE user_id=? AND asset_id=?');
+ function favorites(s){return authenticated(s)?favoriteList.all(s.id).map(x=>x.id):null}
+ function setFavorite(s,id,selected){
+  if(!authenticated(s))return {status:401,error:'Войдите через Steam.'};
+  if(typeof id!=='string'||!/^\d{1,25}$/.test(id)||typeof selected!=='boolean')return {status:400,error:'Неверный предмет.'};
+  if(selected&&!favoriteExists.get(s.id,id)&&favoriteCount.get(s.id).n>=500)return {status:409,error:'Лимит избранного: 500.'};
+  if(selected)favoriteAdd.run(s.id,id,now());else favoriteRemove.run(s.id,id);
+  return {status:200,data:{ids:favorites(s)}};
+ }
+ const saveObservation=db.prepare('INSERT OR IGNORE INTO market_observations(market_name,hour,cents,kind) VALUES(?,?,?,?)');
+ const observations=db.prepare('SELECT hour AS at,cents,kind FROM market_observations WHERE market_name=? AND hour>=? ORDER BY hour DESC LIMIT 168');
+ function observePrice(name,q){if(typeof name!=='string'||!name||name.length>300||q?.status!=='ok'||q.currency!=='USD')return;const raw=q.median||q.lowest; if(typeof raw!=='string'||!/^\s*(?:US)?\$\s*[\d,]+(?:\.\d{1,2})?\s*$/.test(raw))return;const cents=Math.round(Number(raw.replace(/[^\d.]/g,''))*100);if(!Number.isSafeInteger(cents)||cents<0)return;const at=Date.parse(q.checkedAt);if(!Number.isFinite(at)||Math.abs(at-now())>3600000)return;saveObservation.run(name,Math.floor(at/3600000)*3600000,cents,q.median?'median':'lowest')}
+ function priceHistory(name){return observations.all(name,now()-7*86400000).reverse()}
  function admin(s){
   if(!authenticated(s)||!allow.has(s.id))return null;
   return {users:db.prepare('SELECT COUNT(*) AS count FROM users').get().count,offers:count.get().count,rounds:db.prepare('SELECT COUNT(*) AS count FROM rounds').get().count,events:db.prepare('SELECT action,created FROM audit ORDER BY id DESC LIMIT 30').all()};
  }
- return {state,offer,admin,sessions,close:()=>db.close()};
+ return {state,offer,admin,sessions,favorites,setFavorite,observePrice,priceHistory,close:()=>db.close()};
 }
 export async function readSmallJson(req){
  let size=0;const chunks=[];
