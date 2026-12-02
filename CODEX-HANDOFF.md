@@ -1,0 +1,27 @@
+# SkinBid RYU — Codex handoff (2026-12-02)
+
+## Project
+Existing CS2 skin collection and marketplace prototype. Production: https://skinbid-ryu-production.up.railway.app/ ; repository: komeeta99-commits/skinbid-ryu. Continue from beta/ryu-release-prep (draft PR #7), not main. Vanilla HTML/CSS/JS and Node 22 + SQLite, Docker deployment on Railway. No new framework needed.
+
+## Product and approved design
+Russian-first interface; mobile-first, desktop responsive. Preserve original RYU Japanese/noir identity, integrated logo and illustrations. Approved Soft Premium Gaming: warm graphite #1c1c20, surface #28282d, muted rose #a15e59, copper #d4b68f, off-white #f1ede7. Rounded controls, calm flat surfaces, restrained borders and motion; preserve profile customization. Read AGENTS.md, .agents/skills/ryu-ui-ux/SKILL.md and design-system/skinbid-ryu/MASTER.md before editing UI.
+
+## Implemented and status
+- Steam OpenID session, inventory, market price lookup, float and pattern when Steam provides them, 2D zoom and optional external Inspekt 3D viewer.
+- Free, nonredeemable demo auction: server-owned timer, history and read-only admin panel in beta.mjs and /beta. No payments, prizes, skin transfer or withdrawals.
+- SQLite session token hashes and nonce replay protection; persisted sessions require a mounted database file.
+- Soft redesign implemented; automated checks for commit d72e5c6ca33ef96fff7b61c65a0c84d3b0b47ae5 passed (run 46888516171).
+- Latest functional commit 67a419657e3fb319465a134ce0f5ab6dfbf0cba3 adds server-scoped favorites for owned inventory, estimated subtotal with coverage, top quoted items, sorting and seven-day observations of actual Steam quotes. CI run 46890149718 was still running when this handoff was written. Verify current results; do not assume pass.
+- Existing homepage still contains browser-local concept/demo features. Do not present them as real transactions.
+- Production has not been updated with beta. Railway persistent volume and admin allowlist not configured.
+
+## Next tasks (in order)
+1. Review current branch, CI failures and existing frontend/backend code. Run npm run check and browser smoke tests (tests/ryu-preview.mjs with Playwright). Add targeted tests for authenticated favorites, error states, price sorting, ownership isolation and price history. Fix defects before merging. Review security and database retention; keep secrets out of repo.
+2. Prepare isolated staging deployment and durable SQLite file via RYU_BETA_DB_PATH. Verify file permissions, persistence after restart, session handling, backup/restore and admin allowlist. Do not create billable resources or change production without owner approval.
+3. Improve quote analytics: display a real chart from stored observations, source/time/coverage, handle gaps and comparable quote types. Never fabricate sales data, history, prices, or 3D availability. Add opt-in price alerts with controlled upstream polling later.
+4. Refine mobile and desktop profile, inventory and catalog; achievements may be cosmetic and nonmonetary. Build admin moderation and operational logs with role checks.
+5. Telegram Mini App: use shared backend, validate Telegram initData server-side, account linking and native WebView testing. Owner must configure bot token securely, never commit it.
+6. Release checklist: functional and security review, real device QA, rollback, privacy and legal review. Keep real funds, prizes and trading disabled pending separate approval and compliance assessment.
+
+## Workflow
+Node >=22. npm run check; npm start. Inspect workflow .github/workflows/ryu-preview.yml. Browser tests at 320, 390 and 1440 widths; use more real-device/viewport checks as needed. Work from beta, commit in separate branch/PR, report exact files, tests, screenshots and known blockers in Russian. Do not deploy or merge into main until explicitly approved. See BETA-RELEASE.md for environment details.
