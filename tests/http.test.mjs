@@ -15,6 +15,7 @@ test('HTTP auth, ownership, CSRF, malformed input, restart and backup restore',a
  const request=(route,token,body,extra={})=>fetch(origin+route,{...(body!==undefined?{method:'POST',body:typeof body==='string'?body:JSON.stringify(body)}:{}),headers:{...(token?{Cookie:'ryu_session='+token}:{}),...(body!==undefined?{Origin:origin,'Content-Type':'application/json','X-SkinBid-Request':route.includes('favorites')?'collection-favorite':'beta-offer'}:{}),...extra}});
  try{
   await start();
+  for(const route of ['/','/health','/beta','/beta/app.js','/collection-chart.js']){const r=await fetch(origin+route,{method:'HEAD'});assert.equal(r.status,200);assert.equal(await r.text(),'')}
   for(const route of ['/api/inventory','/api/inventory/price?asset=101','/api/collection/favorites'])assert.equal((await request(route)).status,401);
   assert.equal((await request('/api/beta/admin',tokenB)).status,403);
   assert.equal((await request('/api/beta/admin',tokenA)).status,200);

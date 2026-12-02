@@ -44,3 +44,10 @@ production deploy, main merge, paid staging resource or real Steam trade perform
 Verified continuation: 7 checks pass on Node 22.23.5; Playwright passes at all five
 viewport sizes. Screenshots reviewed for desktop and 320/375/390px mobile. Full
 verification and unresolved release gates: BETA-VERIFICATION.md.
+
+Follow-up site audit: production guest flows checked at 320/390/1440px. Mobile hero
+text still overlaps on production; local fix is not deployed. Local follow-up
+hardens corrupted demo storage, escapes history text, handles beta connection
+recovery/admin denial and supports HEAD for static routes. `npm run test:browser`
+now includes edge-preview.mjs. `npm run test:live` is an opt-in guest-only audit.
+See the appended section of BETA-VERIFICATION.md for evidence and limitations.

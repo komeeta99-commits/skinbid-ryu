@@ -21,7 +21,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run check
       - run: npx --no-install playwright install --with-deps chromium
-      - run: node tests/ryu-preview.mjs
+      - run: npm run test:browser
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
