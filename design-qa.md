@@ -181,3 +181,11 @@ Spotlight/Printstream switching, reload persistence, beta palette/CSP loading an
 beta switching/reload coverage. Local capture sweep reported no page errors or
 horizontal overflow. Existing authenticated inventory and quote journeys remain
 in the suite. No live Steam login or physical-device claim is made.
+
+Hosted inspection found one additional P2 at the managed browser's 1212px width:
+wide rifle artwork reached the caption before the tablet breakpoint. Expanded
+the below-art caption layout through 1400px and recaptured 1212/1366 as well as
+all prior capture widths. The revised images `printstream-1212.png` and
+`printstream-1366.png` were opened and reviewed; caption/art are now separate.
+1440px retains the original side-by-side Spotlight composition. This finding
+was fixed before final hosted handoff.
