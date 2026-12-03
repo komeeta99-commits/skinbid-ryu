@@ -103,3 +103,13 @@ App source is pinned to `d11357030fed8c8da3de3fdf11abf8a8711eec8d` on
 secret configuration and sleep setting were retained. No production changes.
 The earlier `4d0a97d` build remains available as a rollback target. Do not use the
 owner-only Cloud preview as the main link for phone/design review.
+
+### Printstream display option — 2026-12-03
+
+Existing staging now includes the requested Printstream-inspired Pearl theme and
+selectable Spotlight fallback. App pinned to
+`895e740e12bc3765538e01c2912aa39363cfeaa2` on `beta/ryu-printstream`; Railway
+`fe52f794-7bac-4bd8-b31a-3156b9d9608a` SUCCESS, CI 47138977610 passed. Public
+Chrome verification completed for theme switching/reload, beta CSS and the final
+small-laptop layout. Same review URL, existing disk/limits/secrets/sleep setting;
+production untouched. Display preference is at «Ещё → Оформление» and on /beta.

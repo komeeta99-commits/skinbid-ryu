@@ -134,3 +134,15 @@ overlap. See the latest `design-qa.md` section for comparison and evidence.
 Use the existing public Railway staging for review after remote CI passes and
 this branch is deployed; do not send the owner-only Cloud preview. No production
 rollout or new paid resources is authorized by this styling task.
+
+Printstream rollout completed on existing staging: pinned application commit
+`895e740e12bc3765538e01c2912aa39363cfeaa2`, Railway deployment
+`fe52f794-7bac-4bd8-b31a-3156b9d9608a` observed SUCCESS. GitHub CI runs
+47137751493 (initial theme) and 47138977610 (laptop fix) both passed. Draft PR #11
+is stacked on beta/ryu-spotlight. No production config/deployment change.
+Managed Chrome verified both theme choices, Spotlight persistence after reload,
+Printstream on /beta with loaded self-hosted CSS, and the final 1180px hero fix.
+All inspected images loaded; no app console errors or page overflow observed.
+Latest hosted screenshot: `/workspace/shared/ryu-printstream-live.jpg`.
+Review link remains https://skinbid-ryu-beta-staging.up.railway.app/ — choose
+«Ещё → Оформление → Поток информации» if a previous Spotlight preference is saved.

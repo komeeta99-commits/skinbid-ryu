@@ -189,3 +189,13 @@ all prior capture widths. The revised images `printstream-1212.png` and
 `printstream-1366.png` were opened and reviewed; caption/art are now separate.
 1440px retains the original side-by-side Spotlight composition. This finding
 was fixed before final hosted handoff.
+
+Final hosted Printstream verification: application 895e740, CI 47138977610 passed,
+Railway fe52f794-7bac-4bd8-b31a-3156b9d9608a observed SUCCESS. Managed Chrome at
+1180px verified the corrected below-art caption placement (250px image, caption
+top 248px; actual visible artwork stays clear), no page overflow and loaded art.
+Spotlight selection persisted after reload; returning to Printstream also applied
+to /beta with computed background rgb(14,16,19). Application console errors: none
+in the inspected log (browser-extension metadata messages excluded). Hosted
+screenshot `/workspace/shared/ryu-printstream-live.jpg` was recaptured after the
+fix. No actionable P0/P1/P2 remains. Production and live account testing unchanged.
