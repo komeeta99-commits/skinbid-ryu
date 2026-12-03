@@ -86,3 +86,27 @@ mobile devices remain unverified. `/beta` retains its existing functional design
 Owner-only Cloud preview runs on configured HTTP port 3000 with an in-memory demo
 database. This is a review build, not a durable staging deployment. Existing
 Railway staging and production remain unchanged; no main merge or deployment.
+
+## Reliable design review URL (2026-12-03)
+
+The owner could not open the owner-only Cloud preview (503 / ChatGPT sign-in).
+Do not send that temporary URL again for design review. The verified Spotlight
+build is now deployed to the **existing isolated Railway staging**:
+https://skinbid-ryu-beta-staging.up.railway.app/
+
+- Source: remote `beta/ryu-spotlight`, pinned app commit
+  `d11357030fed8c8da3de3fdf11abf8a8711eec8d`.
+- GitHub CI 47043753698: SUCCESS, all checks and browser journeys passed.
+- Railway deployment `9a04332a-8fee-453f-b1ab-59e4498afe35`: SUCCESS.
+- Same service, /data volume, resource caps, secrets and sleep setting. No new
+  service/volume and no change to production. Draft design PR #10 targets the
+  hardening branch: https://github.com/komeeta99-commits/skinbid-ryu/pull/10.
+- External HTTPS homepage and /health returned 200 using the configured trusted
+  HTTP client. Managed Chrome opened the public URL without ChatGPT login and
+  verified carousel, collection, Steam dialog and loaded /beta data. All visible
+  art/icons completed loading. Screenshot: /workspace/shared/ryu-staging-live.jpg.
+- Standalone Playwright's external attempt stopped on ERR_CERT_AUTHORITY_INVALID
+  in the Cloud test browser; no certificate bypass was used. Hosted interactions
+  were verified in managed Chrome instead; the five-size browser suite passed CI.
+- Production deployment remains `728a3be3-f487-46ca-b9dc-87d8ca08f211` on main.
+  Real Steam login and authenticated persistence/device release gates remain.

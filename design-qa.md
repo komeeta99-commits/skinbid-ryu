@@ -108,3 +108,21 @@ final result: passed
 - [x] Recheck visual fixes against the source in combined images.
 - [x] Pass Node 22 checks and browser journeys before review handoff.
 - [x] Leave Railway staging and production unchanged.
+
+## Hosted review verification — 2026-12-03
+
+Reliable review URL: https://skinbid-ryu-beta-staging.up.railway.app/
+Pinned application revision d113570, Railway deployment
+9a04332a-8fee-453f-b1ab-59e4498afe35 observed SUCCESS. GitHub CI 47043753698
+passed the Node 22 checks and five-size browser suite for the exact revision.
+Managed Chrome loaded the public homepage without ChatGPT authentication;
+carousel, collection CTA, Steam dialog and /beta data verified. Images completed
+loading, desktop page had no horizontal overflow. Only browser-extension
+metadata errors appeared in the inspected console log. Hosted screenshot:
+`/workspace/shared/ryu-staging-live.jpg` (1212px browser viewport, full page).
+
+The standalone external Playwright run was blocked by the test browser's CA trust
+(ERR_CERT_AUTHORITY_INVALID); TLS validation was not disabled. Hosted interaction
+checks were performed in managed Chrome, rather than claiming that external
+script passed. Physical phone/Steam authentication remain unverified. Production
+was not changed. The previous owner-only Cloud preview is superseded for review.
