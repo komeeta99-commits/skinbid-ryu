@@ -35,3 +35,20 @@ Check navigation, login UI, inventory loading/error/empty states, price/float av
 
 ## Soft premium gaming refinement
 Approved direction: warm graphite #1c1c20, surface #28282d, muted rose #a15e59, soft copper #d4b68f, off-white #f1ede7. Prefer flat surfaces, restrained shadows, rounded 16–26px corners, clear focus indicators and original RYU artwork. No new layout or transaction behavior. Preserve personalized profile themes. Changes are made inside the existing active CSS blocks rather than adding a new global override layer.
+
+## Selected Spotlight direction — 2026-12-03
+
+The owner selected the third Spotlight mockup and authorized its implementation
+for review. On `design/ryu-spotlight`, this supersedes the earlier Soft Premium
+Gaming art direction. Reference: `references/spotlight-selected.png`.
+
+- Cinder background `#181713`, quiet surface `#24231e`, ivory `#f3ecdf`, secondary
+  text `#bcb8ae`, pale citrine action `#d2e97d` with dark text `#171a0d`.
+- Manrope for UI and Unbounded for display headings/timer, locally hosted with
+  Cyrillic support. Wide type, generous spacing, flat surfaces, sparse borders.
+- Centered concept artwork is the focal point. Simple horizontal desktop header,
+  one collection CTA, four thumbnail selectors; five mobile navigation items.
+- Server demo panel always uses live server state; missing/stale data is explicit.
+  The legacy local simulation stays separately labelled and collapsed by default.
+- Preserve personalized profile themes and existing Steam/inventory behavior.
+- Review build only. Existing release gates and production authorization still apply.

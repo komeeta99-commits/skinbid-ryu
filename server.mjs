@@ -1,6 +1,6 @@
 import http from 'node:http';
 import crypto from 'node:crypto';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
 import {createBeta,readSmallJson} from './beta.mjs';
 const port=Number(process.env.PORT||3000);
 const base=new URL(process.env.PUBLIC_URL||(process.env.RAILWAY_PUBLIC_DOMAIN?'https://'+process.env.RAILWAY_PUBLIC_DOMAIN:'http://localhost:'+port)),origin=base.origin;
@@ -10,7 +10,11 @@ const beta=createBeta({path:process.env.RYU_BETA_DB_PATH||':memory:',admins:(pro
 const sessions=beta.sessions;
 const chartClient=readFileSync(new URL('./collection-chart.js',import.meta.url));
 const betaPage=readFileSync(new URL('./beta.html',import.meta.url)),betaClient=readFileSync(new URL('./beta-client.js',import.meta.url));
-const html=readFileSync(new URL('./index.html',import.meta.url),'utf8').replace('<main class="main" id="main">','<main class="main" id="main"><a class="ryu-beta-entry" href="/beta"><span>RYŪ / BETA</span><strong>Серверный демо-аукцион →</strong></a>').replace('</head>','<style>.ryu-beta-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;margin:0 0 18px;min-height:48px;border-radius:14px;background:#28282d;color:#f1ede7;text-decoration:none;font-size:13px}.ryu-beta-entry span{font-size:10px;letter-spacing:1.2px;color:#d4b68f;white-space:nowrap}.ryu-beta-entry strong{font-weight:650;text-align:right}.ryu-beta-entry:focus-visible{outline:2px solid #d4b68f;outline-offset:3px}@media(max-width:420px){.ryu-beta-entry{gap:8px;padding:10px 12px;font-size:12px}}</style></head>');
+const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+const publicFiles=new Map();
+function indexPublic(folder,relative=''){for(const entry of readdirSync(folder,{withFileTypes:true})){const name=relative+entry.name,url=new URL(entry.name+(entry.isDirectory()?'/':''),folder);if(entry.isDirectory())indexPublic(url,name+'/');else if(entry.isFile())publicFiles.set('/assets/'+name,url)}}
+indexPublic(new URL('./public/',import.meta.url));
+const publicTypes={'.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.ttf':'font/ttf','.txt':'text/plain; charset=utf-8'};
 const random=()=>crypto.randomBytes(32).toString('hex');
 const authSecret=process.env.RYU_AUTH_SECRET||random();
 const signState=value=>crypto.createHmac('sha256',authSecret).update(value).digest('hex');
@@ -104,6 +108,7 @@ async function getInventory(id){
  }const data={items,partial};if(inventoryCache.size>=500)inventoryCache.delete(inventoryCache.keys().next().value);inventoryCache.set(id,{data,exp:Date.now()+60000});return data;})();inflight.set(id,job);try{return await job}finally{inflight.delete(id)}
 }
 http.createServer(async(req,res)=>{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin');res.setHeader('X-Frame-Options','DENY');let u;try{u=new URL(req.url,origin);if(u.origin!==origin)return json(res,400,{error:'Invalid URL'});const path=u.pathname,s=getSession(req),method=req.method==='HEAD'&&['/','/health','/beta','/beta/app.js','/collection-chart.js'].includes(path)?'GET':req.method;
+ if(['GET','HEAD'].includes(req.method)&&publicFiles.has(path)){const extension=path.slice(path.lastIndexOf('.'));res.writeHead(200,{'Content-Type':publicTypes[extension]||'application/octet-stream','Cache-Control':'no-cache'});return res.end(readFileSync(publicFiles.get(path)))}
  if(method==='GET'&&path==='/collection-chart.js'){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-cache'});return res.end(chartClient)}
  if(method==='GET'&&(path==='/beta'||path==='/beta/app.js')){res.writeHead(200,{'Content-Type':path==='/beta'?'text/html; charset=utf-8':'text/javascript; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; style-src 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"});return res.end(path==='/beta'?betaPage:betaClient)}
  if(method==='GET'&&path==='/api/beta/state')return json(res,200,beta.state(s));

@@ -59,3 +59,30 @@ passed. Draft PR #8 is open against beta/ryu-release-prep. See BETA-RELEASE.md f
 IDs and the volume-permission bootstrap. Still no main merge/production deploy.
 Next: owner Steam login on staging, then authenticated restart/persistence test,
 remote backups/restore, real-device QA and release review. Admin allowlist empty.
+
+## Selected Spotlight implementation (2026-12-03)
+
+The owner explicitly replaced the previous art direction and selected the third
+Spotlight concept. Branch `design/ryu-spotlight` starts at `3945174`; source visual
+is saved at `design-system/skinbid-ryu/references/spotlight-selected.png`. This
+selection supersedes Soft Premium Gaming for this design branch. Homepage,
+navigation and catalog now use cinder, ivory, pale citrine, local Manrope and
+Unbounded fonts. Existing personalized profile themes and Steam journeys remain.
+
+One local CSS foundation replaces the stacked global themes. Raster concept art,
+fonts and library icons are in `public/`; `/assets/` serves only startup-indexed
+regular files and is packaged in Docker. Homepage timer/points read the actual
+`/api/beta/state`; unavailable data clears stale values. The old browser-local
+simulation is preserved in a labelled disclosure. No economic values were reset.
+
+Node 22: `npm run check` passed 7 tests; `npm run test:browser` passed both scripts
+at 320/375/390/430/1440 widths. Additional 768/1024 screenshots checked. Tested
+carousel/focus, inspect, catalog, Steam dialog, mocked authenticated inventory,
+favorites, prices/history, expired session, corrupt storage, demo offline recovery,
+asset HEAD/MIME and traversal rejection. See `design-qa.md` for visual iterations.
+Current screenshots are in ignored `artifacts/`. Live Steam login and physical
+mobile devices remain unverified. `/beta` retains its existing functional design.
+
+Owner-only Cloud preview runs on configured HTTP port 3000 with an in-memory demo
+database. This is a review build, not a durable staging deployment. Existing
+Railway staging and production remain unchanged; no main merge or deployment.
