@@ -59,3 +59,54 @@ passed. Draft PR #8 is open against beta/ryu-release-prep. See BETA-RELEASE.md f
 IDs and the volume-permission bootstrap. Still no main merge/production deploy.
 Next: owner Steam login on staging, then authenticated restart/persistence test,
 remote backups/restore, real-device QA and release review. Admin allowlist empty.
+
+## Selected Spotlight implementation (2026-12-03)
+
+The owner explicitly replaced the previous art direction and selected the third
+Spotlight concept. Branch `design/ryu-spotlight` starts at `3945174`; source visual
+is saved at `design-system/skinbid-ryu/references/spotlight-selected.png`. This
+selection supersedes Soft Premium Gaming for this design branch. Homepage,
+navigation and catalog now use cinder, ivory, pale citrine, local Manrope and
+Unbounded fonts. Existing personalized profile themes and Steam journeys remain.
+
+One local CSS foundation replaces the stacked global themes. Raster concept art,
+fonts and library icons are in `public/`; `/assets/` serves only startup-indexed
+regular files and is packaged in Docker. Homepage timer/points read the actual
+`/api/beta/state`; unavailable data clears stale values. The old browser-local
+simulation is preserved in a labelled disclosure. No economic values were reset.
+
+Node 22: `npm run check` passed 7 tests; `npm run test:browser` passed both scripts
+at 320/375/390/430/1440 widths. Additional 768/1024 screenshots checked. Tested
+carousel/focus, inspect, catalog, Steam dialog, mocked authenticated inventory,
+favorites, prices/history, expired session, corrupt storage, demo offline recovery,
+asset HEAD/MIME and traversal rejection. See `design-qa.md` for visual iterations.
+Current screenshots are in ignored `artifacts/`. Live Steam login and physical
+mobile devices remain unverified. `/beta` retains its existing functional design.
+
+Owner-only Cloud preview runs on configured HTTP port 3000 with an in-memory demo
+database. This is a review build, not a durable staging deployment. Existing
+Railway staging and production remain unchanged; no main merge or deployment.
+
+## Reliable design review URL (2026-12-03)
+
+The owner could not open the owner-only Cloud preview (503 / ChatGPT sign-in).
+Do not send that temporary URL again for design review. The verified Spotlight
+build is now deployed to the **existing isolated Railway staging**:
+https://skinbid-ryu-beta-staging.up.railway.app/
+
+- Source: remote `beta/ryu-spotlight`, pinned app commit
+  `d11357030fed8c8da3de3fdf11abf8a8711eec8d`.
+- GitHub CI 47043753698: SUCCESS, all checks and browser journeys passed.
+- Railway deployment `9a04332a-8fee-453f-b1ab-59e4498afe35`: SUCCESS.
+- Same service, /data volume, resource caps, secrets and sleep setting. No new
+  service/volume and no change to production. Draft design PR #10 targets the
+  hardening branch: https://github.com/komeeta99-commits/skinbid-ryu/pull/10.
+- External HTTPS homepage and /health returned 200 using the configured trusted
+  HTTP client. Managed Chrome opened the public URL without ChatGPT login and
+  verified carousel, collection, Steam dialog and loaded /beta data. All visible
+  art/icons completed loading. Screenshot: /workspace/shared/ryu-staging-live.jpg.
+- Standalone Playwright's external attempt stopped on ERR_CERT_AUTHORITY_INVALID
+  in the Cloud test browser; no certificate bypass was used. Hosted interactions
+  were verified in managed Chrome instead; the five-size browser suite passed CI.
+- Production deployment remains `728a3be3-f487-46ca-b9dc-87d8ca08f211` on main.
+  Real Steam login and authenticated persistence/device release gates remain.

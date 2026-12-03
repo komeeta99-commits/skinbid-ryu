@@ -92,3 +92,14 @@ Production project/service/domain remain unchanged. Live Steam login, authentica
 restart persistence, remote backup/restore and real-device QA still need verification.
 Provider-managed manual/scheduled backups require Pro; no plan upgrade is authorized
 or performed. Do not announce public-beta readiness before these gates pass.
+
+### Spotlight review deployment — 2026-12-03
+
+The existing staging now serves the selected Spotlight design at
+https://skinbid-ryu-beta-staging.up.railway.app/ without a ChatGPT account gate.
+App source is pinned to `d11357030fed8c8da3de3fdf11abf8a8711eec8d` on
+`beta/ryu-spotlight`; CI run 47043753698 and Railway deployment
+`9a04332a-8fee-453f-b1ab-59e4498afe35` both succeeded. Existing volume, limits,
+secret configuration and sleep setting were retained. No production changes.
+The earlier `4d0a97d` build remains available as a rollback target. Do not use the
+owner-only Cloud preview as the main link for phone/design review.
