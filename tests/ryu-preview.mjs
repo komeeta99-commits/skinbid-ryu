@@ -22,6 +22,15 @@ try {
     await page.goto(origin,{waitUntil:'domcontentloaded'});
     await page.locator('#overview .spot-stage').waitFor({state:'visible'});
     await page.evaluate(()=>document.fonts.ready);
+    assert.equal(await page.locator('html').getAttribute('data-site-theme'),'printstream');
+    await page.locator('.more-menu summary').click();
+    await page.locator('[data-site-theme-picker]').selectOption('spotlight');
+    assert.equal(await page.locator('html').getAttribute('data-site-theme'),'spotlight');
+    await page.reload({waitUntil:'domcontentloaded'});
+    assert.equal(await page.locator('html').getAttribute('data-site-theme'),'spotlight');
+    await page.locator('.more-menu summary').click();
+    await page.locator('[data-site-theme-picker]').selectOption('printstream');
+    await page.locator('.more-menu summary').click();
     assert.equal(await page.locator('.spot-thumb').count(),4);
     assert.equal(await page.locator('.spot-thumb[aria-pressed="true"]').count(),1);
     assert(await page.locator('.spot-round').isVisible());
@@ -134,6 +143,12 @@ try {
     await page.locator(nav+' [data-page="overview"]').click();
     await page.locator('.spot-round').click();
     await page.locator('#meta').waitFor({state:'visible'});
+    assert.equal(await page.locator('html').getAttribute('data-site-theme'),'printstream');
+    assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(14, 16, 19)');
+    await page.locator('[data-site-theme-picker]').selectOption('spotlight');
+    await page.reload({waitUntil:'domcontentloaded'});
+    assert.equal(await page.locator('html').getAttribute('data-site-theme'),'spotlight');
+    await page.locator('[data-site-theme-picker]').selectOption('printstream');
     await page.waitForFunction(()=>document.querySelector('#meta').textContent.includes('Раунд'));
     assert(await page.locator('#login').isVisible());
     assert.equal(await page.locator('#login').getAttribute('href'),'/auth/steam?next=beta');

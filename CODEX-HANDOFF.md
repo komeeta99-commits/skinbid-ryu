@@ -110,3 +110,39 @@ https://skinbid-ryu-beta-staging.up.railway.app/
   were verified in managed Chrome instead; the five-size browser suite passed CI.
 - Production deployment remains `728a3be3-f487-46ca-b9dc-87d8ca08f211` on main.
   Real Steam login and authenticated persistence/device release gates remain.
+
+## Printstream-inspired display option — 2026-12-03
+
+The owner requested a style inspired by CS2 «Поток информации» (Printstream).
+Branch `beta/ryu-printstream` adds a cool graphite/white Pearl palette, restrained
+iridescent CTA fill and monospace editorial details. Existing composition, item
+artwork, account data and economic settings are retained. First-time Pearl users
+see Monochrome; saved account selections are preserved.
+
+Shared palette/fonts now live in `public/theme-tokens.css`. The tiny external
+`public/site-theme.js` validates two preferences (`printstream` and `spotlight`),
+sets the theme before paint, and safely persists only `ryu-site-theme`. Main menu
+«Ещё → Оформление» and /beta have a labelled selector. Profile customization stays
+separate. Public JS has a nosniff-compatible MIME; /beta CSP permits self-hosted
+CSS so the shared palette loads while scripts/forms/frames remain self-scoped.
+
+Local Node 22 checks (7 tests) and both browser scripts passed. Browser coverage
+now includes default/invalid theme fallback, preference persistence, shared beta
+palette and beta theme switching after reload. Desktop and 320/390/768/1024
+captures were inspected; tablet hero captions were moved below artwork to avoid
+overlap. See the latest `design-qa.md` section for comparison and evidence.
+Use the existing public Railway staging for review after remote CI passes and
+this branch is deployed; do not send the owner-only Cloud preview. No production
+rollout or new paid resources is authorized by this styling task.
+
+Printstream rollout completed on existing staging: pinned application commit
+`895e740e12bc3765538e01c2912aa39363cfeaa2`, Railway deployment
+`fe52f794-7bac-4bd8-b31a-3156b9d9608a` observed SUCCESS. GitHub CI runs
+47137751493 (initial theme) and 47138977610 (laptop fix) both passed. Draft PR #11
+is stacked on beta/ryu-spotlight. No production config/deployment change.
+Managed Chrome verified both theme choices, Spotlight persistence after reload,
+Printstream on /beta with loaded self-hosted CSS, and the final 1180px hero fix.
+All inspected images loaded; no app console errors or page overflow observed.
+Latest hosted screenshot: `/workspace/shared/ryu-printstream-live.jpg`.
+Review link remains https://skinbid-ryu-beta-staging.up.railway.app/ — choose
+«Ещё → Оформление → Поток информации» if a previous Spotlight preference is saved.

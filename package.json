@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "check": "node --check server.mjs && node --check beta.mjs && node --check beta-client.js && node --check collection-chart.js && node scripts/check-inline.mjs && node --test tests/*.test.mjs",
+    "check": "node --check server.mjs && node --check beta.mjs && node --check beta-client.js && node --check collection-chart.js && node --check public/site-theme.js && node scripts/check-inline.mjs && node --test tests/*.test.mjs",
     "test:browser": "node tests/ryu-preview.mjs && node tests/edge-preview.mjs",
     "test:live": "node tests/live-readonly.mjs"
   },

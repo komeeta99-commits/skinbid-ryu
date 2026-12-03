@@ -14,8 +14,9 @@ try{
  await page.route('**/api/session',route=>route.fulfill({json:{providers:{steam:true},user:{provider:'steam',id:'76561198000000001',name:'QA'}}}));
  await page.route('**/api/inventory',route=>route.fulfill({json:{items:[],partial:false}}));
  await page.route('**/api/collection/favorites',route=>route.fulfill({json:{ids:[]}}));
- await page.addInitScript(()=>localStorage.setItem('skinbid-ryu-profile:steam:76561198000000001',JSON.stringify({lots:[null,{},'broken',{}],events:[null,{kind:'finish',i:999,at:1}],favorites:null,active:99,collection:[null]})));
+ await page.addInitScript(()=>{localStorage.setItem('ryu-site-theme','unknown-theme');localStorage.setItem('skinbid-ryu-profile:steam:76561198000000001',JSON.stringify({lots:[null,{},'broken',{}],events:[null,{kind:'finish',i:999,at:1}],favorites:null,active:99,collection:[null]}));});
  await page.goto(origin);
+ assert.equal(await page.locator('html').getAttribute('data-site-theme'),'printstream');
  await page.waitForFunction(()=>Boolean(document.querySelector('#rpRoot')),{},{timeout:4000});
  const preserved=await page.evaluate(()=>{const s=restoreLocalDemo({...fresh(),wallet:321.5,profileStyle:{theme:'gold',name:'QA'}});return {wallet:s.wallet,theme:s.profileStyle.theme,name:s.profileStyle.name}});
  assert.deepEqual(preserved,{wallet:321.5,theme:'gold',name:'QA'});

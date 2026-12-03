@@ -126,3 +126,76 @@ The standalone external Playwright run was blocked by the test browser's CA trus
 checks were performed in managed Chrome, rather than claiming that external
 script passed. Physical phone/Steam authentication remain unverified. Production
 was not changed. The previous owner-only Cloud preview is superseded for review.
+
+## Printstream styling addition — 2026-12-03
+
+final result: passed
+
+This is a requested palette/detail addition to the existing code target, rather
+than an exact clone of a new UI mockup. Structural source truth remains the
+selected Spotlight layout (`references/spotlight-selected.png` under the design
+system) and actual prior capture `artifacts/spotlight-live-1440.png`. The owner's
+new brief explicitly authorizes monochrome/pearlescent styling. Finish reference:
+https://steamcommunity.com/workshop/filedetails/?id=2111456167 (JTPNZ).
+
+Comparison state: guest, inactive real demo, Glacier selected, 1440×1024 CSS px,
+deviceScaleFactor 1, equal 1440×1024 source/implementation images, no chrome or
+frame. Combined source-left / implementation-right evidence:
+`artifacts/printstream-comparison.png`; focused typography and CTA inputs:
+`artifacts/printstream-compare-type.png`, `artifacts/printstream-compare-action.png`.
+New default Monochrome state is separately captured in `printstream-1440.png` and
+`printstream-390.png`; it is not misrepresented as identical content to Glacier.
+
+Resolved iterations:
+- [P1] Shared beta CSS was initially denied by its CSP, producing an unstyled
+  page. Added only self-hosted styles to style-src. A computed-background check
+  plus beta preference/reload checks now cover this. Verified fixed screenshot:
+  `artifacts/printstream-beta-phone.png`.
+- [P2] Wide rifle art reached the tablet caption. Tablet layouts now place art
+  above the caption/demo row. Inspected new 768/1024 captures and phone layouts;
+  no text/image collision or horizontal overflow remains.
+- [P2] The old warm studio asset had hard rectangular edges on the cool palette.
+  A theme-scoped opacity mask integrates its edges; item pixels/colors remain
+  original. This compositing is not a substitute illustration.
+
+Required surfaces:
+- Typography: existing local Cyrillic fonts/hierarchy kept; small monochrome
+  edition/real item index metadata uses the system monospace stack. Main copy
+  and line wrapping retain the layout. No pretend loading/BIOS/debug labels.
+- Spacing: desktop composition retained; tablet captions intentionally move below
+  the art. Phone controls remain usable. Layout screenshots cover 320, 390, 768,
+  1024 and 1440px in addition to the existing five-size functional suite.
+- Color: lime/copper UI accents become white/cool graphite; pearl CTA is subtle.
+  Sample contrast: primary text/background 17.43, secondary text/background 9.22,
+  dark CTA text/pale pearl stop 16.48. Profile themes remain scoped.
+- Image quality: all original PNG concept artwork/library icons retained, with
+  real item colors. No invented official Printstream skins or new SVG/CSS weapon
+  illustrations. The small Glacier studio fringe is retained P3 polish.
+- Copy: headline, free-demo boundaries and honest server state unchanged. Theme
+  selectors say «Поток информации» and «Spotlight»; selection persists separately
+  from profile and demo data. The real current index is the small edition count.
+
+Verification: Node 22 `npm run check` passed 7 tests; `npm run test:browser` passed
+both scripts at 320/375/390/430/1440. Added default/invalid preference fallback,
+Spotlight/Printstream switching, reload persistence, beta palette/CSP loading and
+beta switching/reload coverage. Local capture sweep reported no page errors or
+horizontal overflow. Existing authenticated inventory and quote journeys remain
+in the suite. No live Steam login or physical-device claim is made.
+
+Hosted inspection found one additional P2 at the managed browser's 1212px width:
+wide rifle artwork reached the caption before the tablet breakpoint. Expanded
+the below-art caption layout through 1400px and recaptured 1212/1366 as well as
+all prior capture widths. The revised images `printstream-1212.png` and
+`printstream-1366.png` were opened and reviewed; caption/art are now separate.
+1440px retains the original side-by-side Spotlight composition. This finding
+was fixed before final hosted handoff.
+
+Final hosted Printstream verification: application 895e740, CI 47138977610 passed,
+Railway fe52f794-7bac-4bd8-b31a-3156b9d9608a observed SUCCESS. Managed Chrome at
+1180px verified the corrected below-art caption placement (250px image, caption
+top 248px; actual visible artwork stays clear), no page overflow and loaded art.
+Spotlight selection persisted after reload; returning to Printstream also applied
+to /beta with computed background rgb(14,16,19). Application console errors: none
+in the inspected log (browser-extension metadata messages excluded). Hosted
+screenshot `/workspace/shared/ryu-printstream-live.jpg` was recaptured after the
+fix. No actionable P0/P1/P2 remains. Production and live account testing unchanged.
