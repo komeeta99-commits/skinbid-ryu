@@ -52,3 +52,20 @@ Gaming art direction. Reference: `references/spotlight-selected.png`.
   The legacy local simulation stays separately labelled and collapsed by default.
 - Preserve personalized profile themes and existing Steam/inventory behavior.
 - Review build only. Existing release gates and production authorization still apply.
+
+## Printstream-inspired option — 2026-12-03
+
+Requested by the owner as an addition to Spotlight. Keep the existing composition
+and offer both choices through the display selector. Printstream/Pearl is the
+new default, independent of saved personal profile themes.
+
+- Cool graphite `#0e1013`, surfaces `#181b21`, white `#f3f5f7`, muted `#aeb5bf`.
+- Pearl CTA uses an almost-white pink/blue/green fill with dark `#111318` text;
+  use the effect sparingly, without animated rainbow surfaces or extra frames.
+- Local Manrope and Unbounded remain; small edition/count metadata is monospace.
+- Preserve the genuine colors of the concept artwork; do not imply that these
+  images are official Printstream items. Monochrome is the initial featured art.
+- One shared token file controls the homepage and server demo. Theme selection
+  is a browser display preference and never changes balances or account settings.
+- Primary reference for the finish's visual vocabulary is JTPNZ's collection:
+  https://steamcommunity.com/workshop/filedetails/?id=2111456167

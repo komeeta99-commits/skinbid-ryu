@@ -110,3 +110,27 @@ https://skinbid-ryu-beta-staging.up.railway.app/
   were verified in managed Chrome instead; the five-size browser suite passed CI.
 - Production deployment remains `728a3be3-f487-46ca-b9dc-87d8ca08f211` on main.
   Real Steam login and authenticated persistence/device release gates remain.
+
+## Printstream-inspired display option — 2026-12-03
+
+The owner requested a style inspired by CS2 «Поток информации» (Printstream).
+Branch `beta/ryu-printstream` adds a cool graphite/white Pearl palette, restrained
+iridescent CTA fill and monospace editorial details. Existing composition, item
+artwork, account data and economic settings are retained. First-time Pearl users
+see Monochrome; saved account selections are preserved.
+
+Shared palette/fonts now live in `public/theme-tokens.css`. The tiny external
+`public/site-theme.js` validates two preferences (`printstream` and `spotlight`),
+sets the theme before paint, and safely persists only `ryu-site-theme`. Main menu
+«Ещё → Оформление» and /beta have a labelled selector. Profile customization stays
+separate. Public JS has a nosniff-compatible MIME; /beta CSP permits self-hosted
+CSS so the shared palette loads while scripts/forms/frames remain self-scoped.
+
+Local Node 22 checks (7 tests) and both browser scripts passed. Browser coverage
+now includes default/invalid theme fallback, preference persistence, shared beta
+palette and beta theme switching after reload. Desktop and 320/390/768/1024
+captures were inspected; tablet hero captions were moved below artwork to avoid
+overlap. See the latest `design-qa.md` section for comparison and evidence.
+Use the existing public Railway staging for review after remote CI passes and
+this branch is deployed; do not send the owner-only Cloud preview. No production
+rollout or new paid resources is authorized by this styling task.
