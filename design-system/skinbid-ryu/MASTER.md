@@ -59,9 +59,11 @@ Requested by the owner as an addition to Spotlight. Keep the existing compositio
 and offer both choices through the display selector. Printstream/Pearl is the
 new default, independent of saved personal profile themes.
 
-- Cool graphite `#0e1013`, surfaces `#181b21`, white `#f3f5f7`, muted `#aeb5bf`.
-- Pearl CTA uses an almost-white pink/blue/green fill with dark `#111318` text;
-  use the effect sparingly, without animated rainbow surfaces or extra frames.
+- After the owner reviewed the real finish, white is the main canvas (`#f7f8fa`),
+  with graphite type (`#111318`), white surfaces and muted text (`#535c68`).
+- Black CTA with white text, dark collection strip and mobile navigation.
+  Static, near-white pink/blue/green reflections stay on the hero canvas. No
+  animated rainbow surfaces or extra frames. This supersedes the first dark approximation.
 - Local Manrope and Unbounded remain; small edition/count metadata is monospace.
 - Preserve the genuine colors of the concept artwork; do not imply that these
   images are official Printstream items. Monochrome is the initial featured art.

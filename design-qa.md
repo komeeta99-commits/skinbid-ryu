@@ -199,3 +199,29 @@ to /beta with computed background rgb(14,16,19). Application console errors: non
 in the inspected log (browser-extension metadata messages excluded). Hosted
 screenshot `/workspace/shared/ryu-printstream-live.jpg` was recaptured after the
 fix. No actionable P0/P1/P2 remains. Production and live account testing unchanged.
+
+
+## White Printstream correction — 2026-12-04
+
+Result: passed local review, no actionable P0/P1/P2. Intentional palette change
+authorized after the owner viewed the real white/black Printstream reference.
+Comparison: `artifacts/printstream-light-comparison.png`, normalized 1440x1024
+Monochrome state, before/after plus enlarged typography and CTA crops.
+
+- Typography: existing local Cyrillic Manrope/Unbounded preserved; charcoal type
+  and muted slate copy remain readable on the white and pearl canvas.
+- Layout: same composition, thumbnail strip and mobile navigation. 1440,1212,390
+  and 320 captures inspected for Monochrome/Glacier; no horizontal overflow.
+- Color: white base #f7f8fa, black controls, restrained static pearl reflections.
+  Icons, focus, forms, errors and menus use shared surface-aware tokens.
+- Imagery: genuine original PNG concept colors retained. Glacier's opaque studio
+  photo intentionally stays in a black image band with readable local labels.
+  This is a themed interface, not a claim that the concept items are Printstream.
+- Copy: real server state and free-demo labels preserved. Chart legend describes
+  solid/dashed series rather than the obsolete copper/white palette.
+
+Iterations: enclosed the personalized profile in its selected dark surface after
+identifying white headings on the new canvas; isolated its tokens. Kept white
+arrows over Glacier's black studio panel. Updated chart colors for light surfaces,
+retaining separate profile colors and visible solid/dashed series. Inspected full
+login modal, profile, history, hero and tablet captures. Both browser scripts pass.

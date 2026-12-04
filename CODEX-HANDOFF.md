@@ -146,3 +146,21 @@ All inspected images loaded; no app console errors or page overflow observed.
 Latest hosted screenshot: `/workspace/shared/ryu-printstream-live.jpg`.
 Review link remains https://skinbid-ryu-beta-staging.up.railway.app/ — choose
 «Ещё → Оформление → Поток информации» if a previous Spotlight preference is saved.
+
+
+## Light Printstream correction — 2026-12-04
+
+The owner requested matching the real white/black pearlescent finish after seeing
+the USP-S reference. `beta/ryu-printstream-light` corrects the earlier dark
+approximation: white ceramic canvas, graphite text/buttons, subtle static pearl
+hero reflections and small plus mark. Original skin artwork and composition stay.
+Spotlight remains a saved display option. Shared tokens cover /beta, forms and
+icons; personalized profile themes are isolated inside their own dark surface.
+Price charts adapt to the surface and distinguish series by solid/dashed lines
+as well as color. Original observation data and gaps remain intact.
+
+Local Node 22 browser suite passed both scripts (320/375/390/430/1440). Additional
+1440/1212/390/320 captures cover the Monochrome and Glacier hero variants.
+Reviewed login, profile and chart captures; no overflow or actionable visual
+issue remains. No Steam/auth/inventory/API or balance behavior was changed.
+Hosted rollout and CI evidence follow after completion. Production remains gated.
