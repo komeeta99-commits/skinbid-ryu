@@ -144,7 +144,7 @@ try {
     await page.locator('.spot-round').click();
     await page.locator('#meta').waitFor({state:'visible'});
     assert.equal(await page.locator('html').getAttribute('data-site-theme'),'printstream');
-    assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(14, 16, 19)');
+    assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(247, 248, 250)');
     await page.locator('[data-site-theme-picker]').selectOption('spotlight');
     await page.reload({waitUntil:'domcontentloaded'});
     assert.equal(await page.locator('html').getAttribute('data-site-theme'),'spotlight');

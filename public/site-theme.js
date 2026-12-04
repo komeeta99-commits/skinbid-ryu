@@ -5,7 +5,7 @@
  const apply=(value,persist)=>{
   const theme=valid(value)?value:'printstream';
   document.documentElement.dataset.siteTheme=theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='printstream'?'#0e1013':'#181713');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='printstream'?'#f7f8fa':'#181713');
   if(persist)try{localStorage.setItem(key,theme)}catch{}
   sync();document.dispatchEvent(new CustomEvent('ryu:theme',{detail:{theme}}));
  };
