@@ -225,3 +225,23 @@ identifying white headings on the new canvas; isolated its tokens. Kept white
 arrows over Glacier's black studio panel. Updated chart colors for light surfaces,
 retaining separate profile colors and visible solid/dashed series. Inspected full
 login modal, profile, history, hero and tablet captures. Both browser scripts pass.
+
+
+Light Printstream hosted verification (2026-12-04): application commit
+`c328749d50cf97eff88854b7ad07af402db683d7`, draft PR #12, CI
+https://github.com/komeeta99-commits/skinbid-ryu/actions/runs/47279734351
+observed success. Node 22 check passed all 7 tests; both browser scripts passed.
+Railway staging deployment `4eb9a2bc-a12b-441d-9bb2-19c3aab371c7` observed
+SUCCESS. Only the existing staging source branch and pinned commit were changed;
+its one volume, limits, secrets and mount configuration were retained.
+
+Managed Chrome verified the public homepage, loaded art, no horizontal overflow,
+white background rgb(247,248,250), Spotlight preference after reload, and the
+same light theme on /beta with loaded server state. No application console error
+was observed (extension metadata errors excluded). Final screenshot:
+`/workspace/shared/ryu-printstream-light-live.png`. Permanent review URL:
+https://skinbid-ryu-beta-staging.up.railway.app/
+
+Production remains main, deployment `728a3be3-f487-46ca-b9dc-87d8ca08f211`,
+with no staged changes. Live Steam login and physical-device validation remain
+release gates; this styling task does not claim either was completed.
