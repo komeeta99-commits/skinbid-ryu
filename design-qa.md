@@ -264,3 +264,10 @@ surface-aware tokens. Link is full width in the catalogue inspector. Real rarity
 collection and paint index are distinguished from absent instance Float/price.
 No actionable P0/P1/P2 remains. Both existing browser suites passed locally;
 remote Node 22 CI and hosted verification follow before staging delivery.
+
+Hosted final review: CI 48612492003 passed for 7174947; Railway
+198ad9c0-4180-4c99-a840-12764688f34e observed SUCCESS. Managed Chrome at
+1165px rendered the light theme, four original 1024px Steam images, correct AWP
+collection/paint index and working modal close. No overflow or app console errors.
+Opened the final saved screenshot `ryu-real-skins-live.png` and confirmed it
+matches the rendered page. Production unchanged.

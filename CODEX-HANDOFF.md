@@ -208,3 +208,14 @@ inspection metadata/link, and restored legacy demo settings without changing
 wallet/bank/spent. Additional four-image sweeps at 1440/1212/390/320 passed;
 inspected desktop/mobile catalogue and modal top/bottom captures. CI/hosted
 verification will be recorded after deployment. No production authorization.
+
+Real-skin staging rollout completed: app `7174947b9a09f3b49ad7cab30abfcf096b703e1c`,
+draft PR #13, Node 22 CI 48612492003 observed success. Railway deployment
+`198ad9c0-4180-4c99-a840-12764688f34e` observed SUCCESS. Only staged source
+branch/commit changed; no new resources, volume or variable edits. Managed Chrome
+verified all four 1024px images, AWP metadata/Steam link, no overflow and no
+application console errors. Hosted screenshot:
+`/workspace/shared/ryu-real-skins-live.png`. Permanent review URL unchanged:
+https://skinbid-ryu-beta-staging.up.railway.app/
+Production read-back: main, deployment `728a3be3-f487-46ca-b9dc-87d8ca08f211`,
+no staged changes. Live Steam login/physical-device release gates remain open.
