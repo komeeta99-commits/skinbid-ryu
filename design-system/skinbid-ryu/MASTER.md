@@ -71,3 +71,13 @@ new default, independent of saved personal profile themes.
   is a browser display preference and never changes balances or account settings.
 - Primary reference for the finish's visual vocabulary is JTPNZ's collection:
   https://steamcommunity.com/workshop/filedetails/?id=2111456167
+
+
+## Real skin imagery — 2026-12-10
+
+The owner now requests real CS2 skins in place of fictional concept artwork.
+Active collection: M4A1-S, USP-S, AWP and Desert Eagle Printstream. Preserve
+original Steam imagery/colors and the selected light Printstream interface.
+Weapon labels distinguish items sharing the same finish. Show real metadata,
+never invent instance Float, wear, ownership, market price or sale availability.
+This supersedes earlier instructions to retain the fictional concept artwork.

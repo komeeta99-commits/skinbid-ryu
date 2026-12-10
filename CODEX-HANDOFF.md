@@ -184,3 +184,38 @@ https://skinbid-ryu-beta-staging.up.railway.app/
 Production remains main, deployment `728a3be3-f487-46ca-b9dc-87d8ca08f211`,
 with no staged changes. Live Steam login and physical-device validation remain
 release gates; this styling task does not claim either was completed.
+
+
+## Real CS2 catalogue — 2026-12-10
+
+The owner requested replacing fictional concepts with real skins. Branch
+`beta/ryu-real-skins` replaces all four active images and names with M4A1-S,
+USP-S, AWP and Desert Eagle Printstream. Original transparent 1024x768 Steam
+economy images are cached under `public/skins`; source URLs, catalogue IDs,
+paint indices, collections and SHA-256 hashes are in `skins/sources.json`.
+Metadata was checked against ByMykel/CSGO-API. No generated replacement art.
+
+Hero labels distinguish the four weapons, catalogue filters include pistols,
+Russian finish search works, and inspection shows real collection/rarity/paint
+index with a Steam Market search link. Float/wear/price are unspecified because
+these are catalogue previews, not specific inventory items or sale offers.
+Legacy studio-image cropping was removed. Light inspection headings/data/link
+contrast and close-button header were fixed using existing shared palette tokens.
+
+Local check: 7 tests passed. Both browser scripts passed, including all five
+existing viewports, real image loading, pistol/rifle filters, Russian search,
+inspection metadata/link, and restored legacy demo settings without changing
+wallet/bank/spent. Additional four-image sweeps at 1440/1212/390/320 passed;
+inspected desktop/mobile catalogue and modal top/bottom captures. CI/hosted
+verification will be recorded after deployment. No production authorization.
+
+Real-skin staging rollout completed: app `7174947b9a09f3b49ad7cab30abfcf096b703e1c`,
+draft PR #13, Node 22 CI 48612492003 observed success. Railway deployment
+`198ad9c0-4180-4c99-a840-12764688f34e` observed SUCCESS. Only staged source
+branch/commit changed; no new resources, volume or variable edits. Managed Chrome
+verified all four 1024px images, AWP metadata/Steam link, no overflow and no
+application console errors. Hosted screenshot:
+`/workspace/shared/ryu-real-skins-live.png`. Permanent review URL unchanged:
+https://skinbid-ryu-beta-staging.up.railway.app/
+Production read-back: main, deployment `728a3be3-f487-46ca-b9dc-87d8ca08f211`,
+no staged changes. Live Steam login/physical-device release gates remain open.
