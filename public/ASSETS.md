@@ -7,4 +7,6 @@
 - `fonts/manrope.ttf`: Manrope variable font, Google Fonts distribution. SIL Open Font License included.
 - `fonts/unbounded.ttf`: Unbounded variable font, Google Fonts distribution. SIL Open Font License included.
 
-All runtime assets are served locally. No font or icon CDN is needed.
+Fonts, icons and the four featured Printstream images are served locally. The extended catalogue loads Steam economy preview images lazily from the Steam CDN, with an explicit unavailable-image state. No font or icon CDN is needed.
+
+`skins/catalog.json` is a committed snapshot: 1,123 of 2,246 unique CS2 weapon/finish entries from the linked ByMykel/CSGO-API source. `scripts/import-catalog.mjs` deterministically selects half of each category while retaining the four featured Printstream finishes. Wear, StatTrak and souvenir variants are not counted separately. Catalogue metadata does not assert ownership, prices or sale availability.

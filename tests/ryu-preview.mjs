@@ -66,11 +66,12 @@ try {
     await page.locator('#searchInput').waitFor({state:'visible'});
     await page.screenshot({path:'artifacts/'+name+'-catalog.png',fullPage:true,animations:'disabled'});
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),name+' catalog horizontal overflow');
-    await page.locator('[data-filter="Пистолеты"]').click();
-    assert.equal(await page.locator('#results .lot').count(),2);
-    await page.locator('[data-filter="Винтовки"]').click();
-    assert.equal(await page.locator('#results .lot').count(),2);
-    await page.locator('[data-filter="Все"]').click();
+    await page.locator('[data-catalog-filter="Пистолеты"]').click();
+    assert.equal(await page.locator('#resultCount').textContent(),'220');
+    assert.equal(await page.locator('#results .lot').count(),24);
+    await page.locator('[data-catalog-filter="Винтовки"]').click();
+    assert.equal(await page.locator('#resultCount').textContent(),'245');
+    await page.locator('[data-catalog-filter="Все"]').click();
     await page.locator('#searchInput').fill('Поток информации');
     assert.equal(await page.locator('#results .lot').count(),4);
     await page.locator('#searchInput').fill('zz_no_match_zz');

@@ -271,3 +271,25 @@ Hosted final review: CI 48612492003 passed for 7174947; Railway
 collection/paint index and working modal close. No overflow or app console errors.
 Opened the final saved screenshot `ryu-real-skins-live.png` and confirmed it
 matches the rendered page. Production unchanged.
+
+
+## Expanded real catalogue — 2026-12-10
+
+Owner-authorized content expansion to 1,123/2,246 finishes; existing Printstream
+hero, fonts and white/black/pearl palette retained. Component-scoped catalogue
+styles replace the four-lot catalogue renderer, with no global theme layer.
+24 cards per page; no demo bank/threshold or invented prices on catalogue cards.
+Original Steam preview colors and item/rarity/collection names are retained.
+
+Inspected actual-image captures `expanded-catalog-1440.png`,
+`expanded-catalog-390.png`, `expanded-gloves-320.png`, and glove inspection.
+Iteration: mobile filters initially consumed the first screen; categories now
+scroll horizontally inside their row and extra selects collapse by default.
+No horizontal document overflow at 320/390/1440. Missing-image, empty, retry and
+selected favorite states are explicit. Touch buttons remain at least 44px tall.
+The 320px rarity label wraps rather than overflowing. No actionable P0/P1/P2.
+
+Functional coverage includes metadata validation (including original vanilla knife
+IDs), filters/search/pages, persisted stable-ID favorites, account-change race
+guard and unchanged local demo values. Eight local tests and browser journeys
+passed; exact-commit remote CI/hosted evidence follows before delivery.

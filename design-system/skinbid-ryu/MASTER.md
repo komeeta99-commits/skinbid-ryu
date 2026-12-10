@@ -81,3 +81,13 @@ original Steam imagery/colors and the selected light Printstream interface.
 Weapon labels distinguish items sharing the same finish. Show real metadata,
 never invent instance Float, wear, ownership, market price or sale availability.
 This supersedes earlier instructions to retain the fictional concept artwork.
+
+
+## Extended catalogue — 2026-12-10
+
+Keep four Printstream finishes on the hero. The full catalogue is an independent
+metadata browser: 1,123 selected finishes from a 2,246-entry source snapshot,
+24 cards/page with category/weapon/rarity filtering and search. Preserve the light
+Printstream tokens. Hide extra filters in a disclosure on phones; categories may
+scroll inside their row. Catalogue cards do not show invented market prices or
+local-demo banks. A failed image retains its real item name and inspection entry.
