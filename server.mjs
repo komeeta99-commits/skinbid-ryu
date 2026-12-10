@@ -14,7 +14,7 @@ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
 const publicFiles=new Map();
 function indexPublic(folder,relative=''){for(const entry of readdirSync(folder,{withFileTypes:true})){const name=relative+entry.name,url=new URL(entry.name+(entry.isDirectory()?'/':''),folder);if(entry.isDirectory())indexPublic(url,name+'/');else if(entry.isFile())publicFiles.set('/assets/'+name,url)}}
 indexPublic(new URL('./public/',import.meta.url));
-const publicTypes={'.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.ttf':'font/ttf','.txt':'text/plain; charset=utf-8'};
+const publicTypes={'.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.ttf':'font/ttf','.txt':'text/plain; charset=utf-8'};
 const random=()=>crypto.randomBytes(32).toString('hex');
 const authSecret=process.env.RYU_AUTH_SECRET||random();
 const signState=value=>crypto.createHmac('sha256',authSecret).update(value).digest('hex');

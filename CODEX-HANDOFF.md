@@ -219,3 +219,52 @@ application console errors. Hosted screenshot:
 https://skinbid-ryu-beta-staging.up.railway.app/
 Production read-back: main, deployment `728a3be3-f487-46ca-b9dc-87d8ca08f211`,
 no staged changes. Live Steam login/physical-device release gates remain open.
+
+
+## Half catalogue expansion — 2026-12-10
+
+Owner clarified: add half of the full CS2 skin catalogue, not personal inventory.
+Branch `beta/ryu-expanded-catalog` adds a deterministic offline snapshot of 1,123
+of 2,246 unique weapon/finish entries (no separate wear/StatTrak/souvenir variants).
+Per category: rifles 245, pistols 220, knives 348, gloves 47, SMGs 152, heavy 108,
+equipment 3. Four existing Printstream finishes remain featured on the homepage.
+Source/selection/source SHA-256 are in `public/skins/catalog.json`; reproduce via
+`node scripts/import-catalog.mjs INPUT_JSON`. Categories interleave in the default
+order after the four featured finishes. No invented prices or sale availability.
+
+`public/catalog.js` lazily fetches the 616KB metadata only when a catalogue/saved
+view opens. Pages contain at most 24 cards. Search, category/weapon/rarity filters,
+alphabetical sort, reset, pagination and account-scoped browser favorites use
+stable catalogue IDs. Extra filters collapse on phones; category chips scroll
+inside their row. Direct review route: /#catalog, including signed-in reload.
+The full catalogue opens metadata inspection rather than simulated lots. Existing
+four local demo lots, balances and server demo remain separate and preserved.
+
+Four featured images stay local; other Steam images load lazily from the verified
+Steam CDN path, with an unavailable-preview fallback. No arbitrary image proxy,
+third-party executable scripts or live upstream metadata dependency. API strings
+are rendered as text and inspect URLs are constructed/allowlisted. JSON MIME added
+to public static assets. Async owner/mount guards discard a late old-account load.
+
+Local check: 8 tests; original five-size browser smoke/edge checks and new catalogue
+journey passed. New coverage: half/unique/source data, page limit, search/filters,
+retry, invalid image URL rejection, image failure, favorites reload, no duplicate
+IDs, unchanged demo values and logout during metadata loading. Additional actual
+Steam image QA at 1440/390/320 includes gloves/inspection; screenshots reviewed.
+Remote Node 22 CI and existing staging rollout evidence follow after completion.
+Production and live-auth release gates remain unchanged.
+
+Expanded catalogue hosted release complete: app commit
+`56ba2c1a75603a504073feb360fef9367c955740`, draft PR #14, Node 22 CI
+48617306617 observed success (8 tests and all three browser scripts). Railway
+`0a1bf4c0-d377-4757-8f31-04904b00b114` observed SUCCESS. Only existing staging
+source branch/commit changed; no resource, variable or volume changes.
+
+Managed Chrome verified /#catalog after reload: count 1,123, bounded 24-card DOM,
+47 gloves, original remote Steam glove previews loaded, second page 25–47 and
+AK-47 search (37 results), reset, no overflow and no app console errors.
+Public review: https://skinbid-ryu-beta-staging.up.railway.app/#catalog
+Hosted viewport evidence: `/workspace/shared/ryu-expanded-catalog-live.png`.
+Desktop QA overview with original Steam images (same application version):
+`/workspace/shared/ryu-expanded-catalog-overview.png`.
+Production read-back stayed main / 728a3be3-f487-46ca-b9dc-87d8ca08f211, no patch.
