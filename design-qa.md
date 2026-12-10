@@ -245,3 +245,22 @@ https://skinbid-ryu-beta-staging.up.railway.app/
 Production remains main, deployment `728a3be3-f487-46ca-b9dc-87d8ca08f211`,
 with no staged changes. Live Steam login and physical-device validation remain
 release gates; this styling task does not claim either was completed.
+
+
+## Real Printstream catalogue — 2026-12-10
+
+Intentional owner-requested content replacement: four fictional concept images
+become genuine Steam previews of M4A1-S/USP-S/AWP/Desert Eagle Printstream.
+Typography, white/black/pearl palette, hero layout and navigation stay. Thumbnail
+and hero framing adapt to transparent 4:3 source images; original pixel colors
+are preserved. Removed obsolete Glacier studio cropping and photo-only styles.
+
+Inspected `artifacts/real-skins-review.png` (four desktop states), mobile overview,
+catalogue and real-skin inspector, plus modal bottom `real-skins-inspect-bottom.png`.
+Additional capture sweep: all four skins at 1440/1212/390/320, no overflow.
+Readability issue found in old inspector hard-coded pale text on white: corrected
+within existing inspector CSS; heading/data/copy and modal close header now use
+surface-aware tokens. Link is full width in the catalogue inspector. Real rarity,
+collection and paint index are distinguished from absent instance Float/price.
+No actionable P0/P1/P2 remains. Both existing browser suites passed locally;
+remote Node 22 CI and hosted verification follow before staging delivery.

@@ -20,6 +20,8 @@ try{
  await page.waitForFunction(()=>Boolean(document.querySelector('#rpRoot')),{},{timeout:4000});
  const preserved=await page.evaluate(()=>{const s=restoreLocalDemo({...fresh(),wallet:321.5,profileStyle:{theme:'gold',name:'QA'}});return {wallet:s.wallet,theme:s.profileStyle.theme,name:s.profileStyle.name}});
  assert.deepEqual(preserved,{wallet:321.5,theme:'gold',name:'QA'});
+ const migrated=await page.evaluate(()=>{const s=restoreLocalDemo({...fresh(),lots:[{name:'Old concept',bank:123,spent:7}]});return {name:s.lots[0].name,bank:s.lots[0].bank,spent:s.lots[0].spent}});
+ assert.deepEqual(migrated,{name:'M4A1-S | Printstream',bank:123,spent:7});
  await page.locator('#mobileNav [data-page="overview"]').click();
  assert.equal(await page.locator('#overview .spot-thumb').count(),4);
  await page.locator('#mobileNav [data-page="favorites"]').click();
