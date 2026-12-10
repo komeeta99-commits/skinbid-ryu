@@ -139,3 +139,10 @@ Real-skin review update (2026-12-10): staging pins 7174947, CI 48612492003
 passed, Railway 198ad9c0-4180-4c99-a840-12764688f34e SUCCESS. Four genuine Steam
 Printstream catalogue previews replace fictional concepts; ownership/price/Float
 are not implied. Draft PR #13. Production and live-auth release gates unchanged.
+
+
+Expanded catalogue review (2026-12-10): 1,123/2,246 unique finish entries,
+24 per page. Staging pins 56ba2c1; Node 22 CI 48617306617 passed 8 tests and all
+three browser scripts. Railway 0a1bf4c0-d377-4757-8f31-04904b00b114 SUCCESS.
+Review route: /#catalog. Draft PR #14. Existing demo, production and remaining
+live-auth/physical-device gates unchanged.

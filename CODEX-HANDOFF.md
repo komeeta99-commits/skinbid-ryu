@@ -253,3 +253,18 @@ IDs, unchanged demo values and logout during metadata loading. Additional actual
 Steam image QA at 1440/390/320 includes gloves/inspection; screenshots reviewed.
 Remote Node 22 CI and existing staging rollout evidence follow after completion.
 Production and live-auth release gates remain unchanged.
+
+Expanded catalogue hosted release complete: app commit
+`56ba2c1a75603a504073feb360fef9367c955740`, draft PR #14, Node 22 CI
+48617306617 observed success (8 tests and all three browser scripts). Railway
+`0a1bf4c0-d377-4757-8f31-04904b00b114` observed SUCCESS. Only existing staging
+source branch/commit changed; no resource, variable or volume changes.
+
+Managed Chrome verified /#catalog after reload: count 1,123, bounded 24-card DOM,
+47 gloves, original remote Steam glove previews loaded, second page 25–47 and
+AK-47 search (37 results), reset, no overflow and no app console errors.
+Public review: https://skinbid-ryu-beta-staging.up.railway.app/#catalog
+Hosted viewport evidence: `/workspace/shared/ryu-expanded-catalog-live.png`.
+Desktop QA overview with original Steam images (same application version):
+`/workspace/shared/ryu-expanded-catalog-overview.png`.
+Production read-back stayed main / 728a3be3-f487-46ca-b9dc-87d8ca08f211, no patch.

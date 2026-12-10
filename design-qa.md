@@ -293,3 +293,12 @@ Functional coverage includes metadata validation (including original vanilla kni
 IDs), filters/search/pages, persisted stable-ID favorites, account-change race
 guard and unchanged local demo values. Eight local tests and browser journeys
 passed; exact-commit remote CI/hosted evidence follows before delivery.
+
+Final hosted catalogue verification: app 56ba2c1, CI 48617306617 passed, Railway
+0a1bf4c0-d377-4757-8f31-04904b00b114 observed SUCCESS. Actual public /#catalog
+showed 1,123 entries with 24 cards, 47 gloves and 37 AK-47 search results. Four
+visible glove previews loaded directly from Steam CDN; page/reset interactions
+worked. No document overflow or application console errors observed.
+Final screenshots: public viewport `ryu-expanded-catalog-live.png`; wider local
+QA overview `ryu-expanded-catalog-overview.png`, both saved under /workspace/shared.
+Production unchanged. Live Steam login and physical-device gates remain open.
