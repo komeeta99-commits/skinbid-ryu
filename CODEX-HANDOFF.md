@@ -304,3 +304,30 @@ overflow, inspector zoom 1.4x/reset 1x and no app console errors. Final hosted
 screenshot opened/verified: `/workspace/shared/ryu-printstream-large-live.png`.
 Review link: https://skinbid-ryu-beta-staging.up.railway.app/
 Production read-back stayed main / 728a3be3-f487-46ca-b9dc-87d8ca08f211, no patch.
+
+## Real catalogue 360° studio — 2026-12-11
+
+Branch `beta/ryu-inspect-360` builds on the verified Printstream framing branch.
+`public/inspect-studio.js/css` own a light responsive catalogue dialog: real
+ChainSkins WebGL2 embed by definition/paint index, max render quality, camera
+reset/autospin, full-screen control, explicit sample Float/Pattern, fitted Steam
+photo mode and timeout/error/WebGL-unavailable recovery. Only the public sample
+metadata goes to the provider, never Steam sessions/inventory. Origin AND source
+of every provider message are checked; stale iframe windows are discarded;
+closing/replacing the dialog removes the viewer and listeners. Personal inventory
+inspection/auth/prices/demo remain separate and unchanged.
+
+Importer/snapshot now include original weapon definition indices for all 1,123
+entries. No selection/order/count change. Provider coverage is not guaranteed
+for every finish: the photo fallback is intentional. All four featured Printstream
+models emitted real `cs3d:loaded` events in WebGL browser QA. Separate protocol
+fixtures test controls, untrusted messages, timeout, errors, retries and cleanup;
+these fixtures are not visual/3D evidence. Shared Chrome lacks WebGL, so its live
+review checks photo fallback. Genuine 3D screenshots use headless Chromium and
+TLS-validating curl transport for the provider's public assets (browser CA trust
+in this Cloud image differs). No certificate verification was disabled. Physical
+phones, live Steam login and exact owned-item 3D remain unverified.
+
+Local validation: 8 Node tests and all four browser scripts passed. Additional
+real-scene quality/rotation review and exact-commit CI/staging rollout follow.
+Production remains unchanged; do not merge/deploy main without authorization.

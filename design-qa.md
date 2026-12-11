@@ -330,3 +330,15 @@ hero/thumbnails/catalogue, loaded originals, no document overflow, inspector
 zoom/reset, no app console errors. Opened final hosted screenshot
 `/workspace/shared/ryu-printstream-large-live.png`; weapon is clearly larger,
 complete and separate from captions. Production unchanged.
+
+## Catalogue inspect studio — 2026-12-11
+
+Light responsive shell with actual WebGL model, fitted photo fallback, concise
+camera controls and collapsible phone metadata. Fixed inherited grid `align-items:
+start` so the scene fills available height. Corrected a numeric data-attribute
+CSS selector so loaded 3D status uses light text on the dark provider scene.
+Five-viewport existing browser suite and new protocol/failure/cleanup tests pass;
+real provider loaded M4A1-S, USP-S, AWP and Desert Eagle Printstream. Screenshots
+in artifacts/studio-real-* are real WebGL, not fixture frames. High-quality render
+and mouse-drag/mobile screenshots are reviewed separately from protocol tests.
+Physical iOS/Android gestures and all 1,123 provider mappings are not certified.

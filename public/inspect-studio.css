@@ -1,0 +1,41 @@
+/* Catalogue studio owns its layout; the personal inventory inspector is separate. */
+#modal.catalog-studio-dialog{width:min(1200px,calc(100vw - 48px));max-width:none;height:min(840px,calc(100dvh - 48px));max-height:none;padding:0;border:0;border-radius:24px;overflow:hidden;background:var(--surface);color:var(--ink)}
+#modal.catalog-studio-dialog .modal-top{height:60px;padding:8px 20px;margin:0;border-bottom:1px solid var(--line);background:var(--surface);position:relative}
+#modal.catalog-studio-dialog .modal-top h2{font-size:14px;font-weight:650;color:var(--ink)}
+#modal.catalog-studio-dialog #modalBody{height:calc(100% - 60px);min-height:0}
+.catalog-studio{display:grid;grid-template-columns:minmax(0,1fr) 286px;height:100%;min-height:0;align-items:stretch;color:var(--ink);background:var(--surface)}
+.catalog-studio .studio-content{display:flex;flex-direction:column;min-width:0;min-height:0;padding:24px;gap:14px}
+.catalog-studio .studio-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-shrink:0}
+.catalog-studio .studio-eyebrow{font:10px/1.5 ui-monospace,monospace;letter-spacing:1.6px;color:var(--muted);margin:0 0 8px}
+.catalog-studio .studio-heading h3{font-size:24px;letter-spacing:-.7px;line-height:1.3;margin:0;color:var(--ink)}
+.catalog-studio .studio-heading h3 span{display:block;color:var(--muted);font:500 14px/1.6 Manrope,sans-serif;letter-spacing:0;margin-top:3px}
+.catalog-studio .studio-modes{display:flex;gap:3px;padding:3px;background:var(--field);border-radius:14px;flex-shrink:0}
+.catalog-studio .studio-modes button{min-width:60px;min-height:44px;background:none;border-radius:11px;padding:8px 12px;font-size:13px}
+.catalog-studio .studio-modes [aria-pressed=true]{background:var(--ink);color:var(--surface)}
+.catalog-studio .studio-stage{position:relative;flex:1;min-height:180px;border-radius:20px;overflow:hidden;background:var(--field);background-image:var(--pearl-wash)}
+.catalog-studio .skin-hero{position:absolute;inset:0;height:100%;width:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent}
+.catalog-studio .studio-frame{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;background:transparent}
+.catalog-studio .studio-frame.is-ready{opacity:1}
+.catalog-studio .studio-status{position:absolute;bottom:14px;left:16px;right:16px;z-index:2;pointer-events:none;margin:0;text-align:center;color:var(--muted);font-size:12px;line-height:1.6}
+.catalog-studio[data-mode="3d"] .studio-frame.is-ready+.studio-status{color:#e5e7eb;text-shadow:0 1px 5px #000}
+.catalog-studio .studio-toolbar{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-shrink:0}
+.catalog-studio .studio-photo-tools,.catalog-studio .studio-3d-tools{display:flex;align-items:center;gap:5px}
+.catalog-studio .studio-toolbar button{min-height:44px;padding:10px 12px;border-radius:12px;font-size:12px;white-space:nowrap;background:var(--control)}
+.catalog-studio .studio-photo-tools #skinMinus,.catalog-studio .studio-photo-tools #skinPlus{min-width:44px;font-size:18px}
+.catalog-studio #skinZoomValue{font-size:12px;min-width:28px;text-align:center;font-variant-numeric:tabular-nums;color:var(--muted)}
+.catalog-studio .studio-toolbar [aria-pressed=true]{background:var(--selection);color:var(--ink)}
+.catalog-studio .studio-hint{margin:0;color:var(--muted);font-size:12px;line-height:1.6;flex-shrink:0}
+.catalog-studio .studio-retry{align-self:start;background:none;padding:8px 0;font-size:12px;text-decoration:underline}
+.catalog-studio .studio-info{overflow:auto;min-width:0;min-height:0;padding:24px;border-left:1px solid var(--line);background:var(--surface)}
+.catalog-studio .studio-facts>summary{cursor:pointer;min-height:44px;font-size:14px;font-weight:700;line-height:1.6;padding:10px 0}
+.catalog-studio .skin-data{display:grid;grid-template-columns:1fr;gap:0;margin:10px 0 20px}
+.catalog-studio .skin-data>div{padding:10px 0;border-bottom:1px solid var(--line)}
+.catalog-studio .skin-data small{font-size:11px;color:var(--muted)}
+.catalog-studio .skin-data b{font-size:13px;color:var(--ink)}
+.catalog-studio .studio-sample{font-size:12px;line-height:1.8;color:var(--muted);margin:16px 0}
+.catalog-studio .skin-note{font-size:11px;line-height:1.7;color:var(--muted)}
+.catalog-studio .studio-credit{display:inline-block;font-size:10px;line-height:1.7;color:var(--muted);padding:10px 0;margin-top:12px}
+#modal.catalog-studio-dialog.studio-expanded,#modal.catalog-studio-dialog:fullscreen{inset:0;margin:0;width:100vw;height:100dvh;max-height:none;border-radius:0}
+@media(max-width:860px){#modal.catalog-studio-dialog{inset:0;margin:0;width:100vw;height:100dvh;border-radius:0}.catalog-studio{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.catalog-studio .studio-content{padding:16px 18px;gap:12px}.catalog-studio .studio-info{padding:0 18px 8px;border-left:0;border-top:1px solid var(--line);max-height:30dvh}.catalog-studio .studio-credit{margin-top:0;padding:0 0 4px}.catalog-studio .studio-heading{gap:10px}.catalog-studio .studio-heading h3{font-size:22px}.catalog-studio .studio-eyebrow{font-size:9px;margin-bottom:5px}.catalog-studio .skin-data{grid-template-columns:1fr 1fr;gap:0 16px}.catalog-studio .studio-toolbar{gap:5px}.catalog-studio .studio-toolbar button{font-size:11px;padding:10px 8px}.catalog-studio .studio-modes button{min-width:54px;padding:8px}.catalog-studio .studio-hint{font-size:11px}.catalog-studio .studio-stage{border-radius:16px}.catalog-studio .skin-links{grid-template-columns:1fr}}
+@media(max-width:360px){.catalog-studio .studio-content{padding:14px 12px;gap:10px}.catalog-studio .studio-heading h3{font-size:20px}.catalog-studio .studio-modes button{min-width:48px}.catalog-studio .studio-toolbar button{font-size:10px;padding:10px 6px}.catalog-studio .studio-photo-tools #skinMinus,.catalog-studio .studio-photo-tools #skinPlus{min-width:44px}.catalog-studio .studio-hint{font-size:10px}}
+@supports(padding:max(0px)){@media(max-width:860px){#modal.catalog-studio-dialog .modal-top{padding-top:max(8px,env(safe-area-inset-top));height:calc(60px + env(safe-area-inset-top))}#modal.catalog-studio-dialog #modalBody{height:calc(100% - 60px - env(safe-area-inset-top))}.catalog-studio .studio-info{padding-bottom:max(8px,env(safe-area-inset-bottom))}}}
