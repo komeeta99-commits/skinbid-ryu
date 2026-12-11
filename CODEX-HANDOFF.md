@@ -268,3 +268,26 @@ Hosted viewport evidence: `/workspace/shared/ryu-expanded-catalog-live.png`.
 Desktop QA overview with original Steam images (same application version):
 `/workspace/shared/ryu-expanded-catalog-overview.png`.
 Production read-back stayed main / 728a3be3-f487-46ca-b9dc-87d8ca08f211, no patch.
+
+
+## Printstream image framing — 2026-12-11
+
+Owner reported that Printstream images looked too small. The original 1024x768
+Steam PNGs contain substantial transparent padding (visible weapon width about
+35–48% of the source). `public/skin-art.js` frames the four unchanged original
+images using their measured alpha bounds, fitted with a small margin. Resize
+observation keeps the framing correct on viewport/layout changes and releases
+removed frames. Main hero, selector thumbnails, catalogue and catalogue inspector
+share the framing. Other catalogue images and owned-inventory rendering stay.
+
+Hero art has its own responsive area with captions separate. Inspector zoom/pan
+applies to the fitted layer; initial fit and user zoom are independent. Source
+files, names, prices/absence, favorites and demo values are unchanged.
+
+Local check passed 8 tests; all three browser scripts passed. Browser smoke now
+measures the actual nontransparent PNG pixels through Canvas: they must remain
+inside their frame and fill more than 88% of one frame axis (target 92%). Checks
+cover hero/thumbnails/catalogue at five viewports and inspect zoom/reset. Additional
+all-four hero sweep at 1440/1212/390/320 passed; screenshots and normalized
+before/after `artifacts/printstream-scale-comparison.png` were opened/reviewed.
+Exact-commit CI and hosted rollout follow. Production remains unchanged/gated.

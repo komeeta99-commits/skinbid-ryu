@@ -91,3 +91,11 @@ metadata browser: 1,123 selected finishes from a 2,246-entry source snapshot,
 Printstream tokens. Hide extra filters in a disclosure on phones; categories may
 scroll inside their row. Catalogue cards do not show invented market prices or
 local-demo banks. A failed image retains its real item name and inspection entry.
+
+
+## Printstream scale — 2026-12-11
+
+Fit featured Steam PNGs by their visible alpha bounds, not their padded canvas.
+Use the same framing on hero, selector thumbnails, catalogue and catalogue
+inspector; retain original proportions and a small margin. Never enlarge by
+cutting off weapon pixels or obscuring labels. Preserve real source files/colors.
