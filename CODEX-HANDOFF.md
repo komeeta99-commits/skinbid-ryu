@@ -291,3 +291,16 @@ cover hero/thumbnails/catalogue at five viewports and inspect zoom/reset. Additi
 all-four hero sweep at 1440/1212/390/320 passed; screenshots and normalized
 before/after `artifacts/printstream-scale-comparison.png` were opened/reviewed.
 Exact-commit CI and hosted rollout follow. Production remains unchanged/gated.
+
+Printstream framing rollout completed: app
+`26fde736b95cc61ecc62b80da1cbc13880c0568b`, draft PR #15, Node 22 CI
+48722113181 observed success (8 tests and all three browser scripts). Railway
+`b2577db5-b274-4b0a-a6b2-e91e4391a5c4` observed SUCCESS. Only the existing staging
+source branch/pinned commit changed. No infrastructure, volume or variable edits.
+
+Managed Chrome verified five fitted homepage images, fitted catalogue's four
+Printstream items within the 1,123-entry catalogue, loaded original images, no
+overflow, inspector zoom 1.4x/reset 1x and no app console errors. Final hosted
+screenshot opened/verified: `/workspace/shared/ryu-printstream-large-live.png`.
+Review link: https://skinbid-ryu-beta-staging.up.railway.app/
+Production read-back stayed main / 728a3be3-f487-46ca-b9dc-87d8ca08f211, no patch.

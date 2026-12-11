@@ -323,3 +323,10 @@ and copy unchanged. No actionable P0/P1/P2 remains.
 Eight local tests and all three browser suites pass. Added meaningful pixel-bound
 coverage using Canvas on original PNG alpha (not only image element rectangles),
 plus inspector zoom/reset assertions at the existing five viewport sizes.
+
+Hosted final framing verification: app 26fde73; CI 48722113181 passed; Railway
+b2577db5-b274-4b0a-a6b2-e91e4391a5c4 SUCCESS. Managed Chrome confirmed fitted
+hero/thumbnails/catalogue, loaded originals, no document overflow, inspector
+zoom/reset, no app console errors. Opened final hosted screenshot
+`/workspace/shared/ryu-printstream-large-live.png`; weapon is clearly larger,
+complete and separate from captions. Production unchanged.

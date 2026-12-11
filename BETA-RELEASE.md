@@ -146,3 +146,10 @@ Expanded catalogue review (2026-12-10): 1,123/2,246 unique finish entries,
 three browser scripts. Railway 0a1bf4c0-d377-4757-8f31-04904b00b114 SUCCESS.
 Review route: /#catalog. Draft PR #14. Existing demo, production and remaining
 live-auth/physical-device gates unchanged.
+
+
+Printstream framing correction (2026-12-11): staging pins 26fde73, CI 48722113181
+passed 8 tests and all three browser suites; Railway
+b2577db5-b274-4b0a-a6b2-e91e4391a5c4 SUCCESS. Preview images fit their visible
+pixels without changing original art, catalogue content or demo state. PR #15.
+Production/live-auth/physical-device gates remain unchanged.
