@@ -2,6 +2,18 @@ import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
+// Measure actual nontransparent Steam pixels, not the padded PNG element box.
+async function checkFramedPixels(page,selector){
+ for(const img of await page.locator(selector).all()){
+  const result=await img.evaluate(async image=>{await image.decode();const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);const rgba=ctx.getImageData(0,0,canvas.width,canvas.height).data;let left=canvas.width,top=canvas.height,right=0,bottom=0;
+   for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++)if(rgba[(y*canvas.width+x)*4+3]){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x+1);bottom=Math.max(bottom,y+1)}
+   const frame=image.closest('.printstream-fit').getBoundingClientRect(),r=image.getBoundingClientRect(),box={left:r.left+left*r.width/canvas.width,top:r.top+top*r.height/canvas.height,right:r.left+right*r.width/canvas.width,bottom:r.top+bottom*r.height/canvas.height};
+   const inside=box.left>=frame.left-1&&box.right<=frame.right+1&&box.top>=frame.top-1&&box.bottom<=frame.bottom+1;
+   return {inside,coverage:Math.max((box.right-box.left)/frame.width,(box.bottom-box.top)/frame.height),source:image.getAttribute('src')};
+  });
+  assert(result.inside,'Skin pixels must stay inside their frame: '+result.source);assert(result.coverage>.88,'Skin pixels must fill the frame: '+result.source);
+ }
+}
 const origin='http://127.0.0.1:3917';
 const server=spawn(process.execPath,['server.mjs'],{env:{PATH:process.env.PATH,PORT:'3917',PUBLIC_URL:origin},stdio:'inherit'});
 let browser;
@@ -33,8 +45,9 @@ try {
     await page.locator('.more-menu summary').click();
     assert.equal(await page.locator('.spot-thumb').count(),4);
     assert.deepEqual(await page.locator('.spot-thumb strong').allTextContents(),['M4A1-S','USP-S','AWP','Desert Eagle']);
-    await page.waitForFunction(()=>[...document.querySelectorAll('.spot-visual,.spot-thumb img')].every(i=>i.complete&&i.naturalWidth===1024));
+    await page.waitForFunction(()=>[...document.querySelectorAll('.spot-visual img,.spot-thumb img')].every(i=>i.complete&&i.naturalWidth===1024));
     assert.equal(await page.locator('.spot-thumb[aria-pressed="true"]').count(),1);
+    await checkFramedPixels(page,'.spot-visual img,.spot-thumb img');
     assert(await page.locator('.spot-round').isVisible());
     assert.equal(await page.locator('.spot-round').getAttribute('href'),'/beta');
     if(width>=981)assert.equal(await page.locator('#desktopNav').evaluate(el=>getComputedStyle(el).flexDirection),'row');
@@ -48,6 +61,8 @@ try {
     assert(await page.locator('.spot-next').evaluate(el=>el===document.activeElement),'Carousel retains keyboard focus');
     await page.locator('.spot-inspect').click();
     await page.locator('#modal').waitFor({state:'visible'});
+    await checkFramedPixels(page,'#skinHero .printstream-fit img');
+    await page.locator('#skinPlus').click();assert.equal(await page.locator('#skinZoomValue').textContent(),'1.4×');await page.locator('#skinReset').click();assert.equal(await page.locator('#skinZoomValue').textContent(),'1×');
     assert.match(await page.locator('.inspect-details').textContent(),/USP-S \| Printstream/);
     assert.match(await page.locator('.inspect-details').textContent(),/The Recoil Collection/);
     assert.match(await page.locator('.inspect-details').textContent(),/Не указаны/);
@@ -64,6 +79,7 @@ try {
     const profileEntry=width<981?'#mobileNav [data-page="profile"]':'.steam-header';
     await page.locator(nav+' [data-page="catalog"]').click();
     await page.locator('#searchInput').waitFor({state:'visible'});
+    await checkFramedPixels(page,'#catalog .printstream-fit img');
     await page.screenshot({path:'artifacts/'+name+'-catalog.png',fullPage:true,animations:'disabled'});
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),name+' catalog horizontal overflow');
     await page.locator('[data-catalog-filter="Пистолеты"]').click();

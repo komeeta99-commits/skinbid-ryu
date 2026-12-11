@@ -302,3 +302,31 @@ worked. No document overflow or application console errors observed.
 Final screenshots: public viewport `ryu-expanded-catalog-live.png`; wider local
 QA overview `ryu-expanded-catalog-overview.png`, both saved under /workspace/shared.
 Production unchanged. Live Steam login and physical-device gates remain open.
+
+
+## Larger Printstream previews — 2026-12-11
+
+Requested correction: the four genuine Printstream previews were visually small
+because Steam's PNG canvas contains wide transparent margins. Original files
+remain byte-for-byte unchanged. Rendering now fits their visible alpha bounds
+inside the art frame with a 4% margin per limiting axis, preserving proportions.
+No generated replacement artwork, recoloring or new UI theme.
+
+Inspected normalized before/after `artifacts/printstream-scale-comparison.png`,
+all four hero states at 1440/1212/390/320, catalogue and inspector captures.
+Typography, spacing hierarchy and labels retained; hero art remains separate
+from captions/demo panel. On narrow phones the pistol fits vertically and rifles
+fit horizontally. No clipped weapon pixels or horizontal overflow found.
+Inspector enlargement/reset work on the fitted layer. Existing shared colors
+and copy unchanged. No actionable P0/P1/P2 remains.
+
+Eight local tests and all three browser suites pass. Added meaningful pixel-bound
+coverage using Canvas on original PNG alpha (not only image element rectangles),
+plus inspector zoom/reset assertions at the existing five viewport sizes.
+
+Hosted final framing verification: app 26fde73; CI 48722113181 passed; Railway
+b2577db5-b274-4b0a-a6b2-e91e4391a5c4 SUCCESS. Managed Chrome confirmed fitted
+hero/thumbnails/catalogue, loaded originals, no document overflow, inspector
+zoom/reset, no app console errors. Opened final hosted screenshot
+`/workspace/shared/ryu-printstream-large-live.png`; weapon is clearly larger,
+complete and separate from captions. Production unchanged.
