@@ -153,3 +153,12 @@ passed 8 tests and all three browser suites; Railway
 b2577db5-b274-4b0a-a6b2-e91e4391a5c4 SUCCESS. Preview images fit their visible
 pixels without changing original art, catalogue content or demo state. PR #15.
 Production/live-auth/physical-device gates remain unchanged.
+
+## Catalogue 360° review — 2026-12-11
+
+Review branch `beta/ryu-inspect-360`; no infrastructure/keys changed. Uses public
+ChainSkins catalogue samples with WebGL2, high-quality render, strict message
+origin/source validation and a working photo fallback. Existing personal-inventory
+Inspekt setup is unchanged. Four browser scripts now run in CI, including viewer
+protocol/failure/cleanup checks; real provider rendering is a separate manual
+browser QA step, not a fixture-backed claim. Exact CI/deployment references follow.

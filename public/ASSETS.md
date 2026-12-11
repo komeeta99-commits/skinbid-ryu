@@ -10,3 +10,13 @@
 Fonts, icons and the four featured Printstream images are served locally. The extended catalogue loads Steam economy preview images lazily from the Steam CDN, with an explicit unavailable-image state. No font or icon CDN is needed.
 
 `skins/catalog.json` is a committed snapshot: 1,123 of 2,246 unique CS2 weapon/finish entries from the linked ByMykel/CSGO-API source. `scripts/import-catalog.mjs` deterministically selects half of each category while retaining the four featured Printstream finishes. Wear, StatTrak and souvenir variants are not counted separately. Catalogue metadata does not assert ownership, prices or sale availability.
+
+Catalogue 360° inspection embeds the public ChainSkins viewer:
+https://3d.chainskins.net/ — API/source documentation:
+https://github.com/ChainSkins/cs2-3d-viewer (MIT viewer code; game assets belong to
+Valve/their creators). No viewer source or 3D assets are copied into this repo.
+The embedded service receives public definition/paint indices and a clearly
+labelled sample Float/Pattern, without Steam account, session or inventory data.
+Its visible watermark and attribution link are retained. The high quality mode
+requests `quality=max`; WebGL2 and provider availability are required. Photos
+remain available if unsupported, loading fails or times out.

@@ -99,3 +99,13 @@ Fit featured Steam PNGs by their visible alpha bounds, not their padded canvas.
 Use the same framing on hero, selector thumbnails, catalogue and catalogue
 inspector; retain original proportions and a small margin. Never enlarge by
 cutting off weapon pixels or obscuring labels. Preserve real source files/colors.
+
+## Catalogue inspect studio — 2026-12-11
+
+Keep the light Printstream shell, compact heading, 360°/photo switch, one large
+stage and quiet controls. On phones the dialog fills the viewport, with safe
+areas and collapsed metadata; desktop shows metadata beside the scene. The real
+external 3D scene retains its own studio lighting and watermark; never recolor
+the weapon. Photos retain original Steam pixels and fitted zoom/pan. Clearly
+label generated sample Float/Pattern separately from actual inventory metadata.
+Unsupported WebGL, external failures and timeouts show the usable photo mode.

@@ -9,7 +9,7 @@ window.RyuCatalogue=(()=>{
  async function load(){
   if(!pending)pending=(async()=>{const r=await fetch('/assets/skins/catalog.json');if(!r.ok)throw Error('catalog');const data=await r.json();
    if(data.version!==1||!Number.isInteger(data.total)||!Array.isArray(data.items)||data.count!==data.items.length||data.count!==Math.floor(data.total/2)||data.count<1)throw Error('schema');
-   const ids=new Set();for(const x of data.items){if(!/^skin-[a-z0-9_-]{1,90}$/.test(x.id)||ids.has(x.id)||!['name','weapon','finish','category','rarity','collection','paintIndex','aliases'].every(k=>typeof x[k]==='string'&&x[k].length<1000)||!isImage(x.image)||!/^#[a-f0-9]{6}$/i.test(x.rarityColor))throw Error('item');ids.add(x.id);x.search=words([x.name,x.weapon,x.finish,x.category,x.collection,x.aliases].join(' '))}return data;
+   const ids=new Set();for(const x of data.items){if(!/^skin-[a-z0-9_-]{1,90}$/.test(x.id)||ids.has(x.id)||!['name','weapon','finish','category','rarity','collection','paintIndex','aliases'].every(k=>typeof x[k]==='string'&&x[k].length<1000)||!Number.isInteger(x.definitionIndex)||x.definitionIndex<1||x.definitionIndex>=10000||!isImage(x.image)||!/^#[a-f0-9]{6}$/i.test(x.rarityColor))throw Error('item');ids.add(x.id);x.search=words([x.name,x.weapon,x.finish,x.category,x.collection,x.aliases].join(' '))}return data;
   })().catch(e=>{pending=null;throw e});return pending;
  }
  function favoritesFor(key,items,legacyNames,legacyUniverse){

@@ -61,12 +61,13 @@ try {
     assert(await page.locator('.spot-next').evaluate(el=>el===document.activeElement),'Carousel retains keyboard focus');
     await page.locator('.spot-inspect').click();
     await page.locator('#modal').waitFor({state:'visible'});
+    await page.locator('#studioPhoto').click();
     await checkFramedPixels(page,'#skinHero .printstream-fit img');
     await page.locator('#skinPlus').click();assert.equal(await page.locator('#skinZoomValue').textContent(),'1.4×');await page.locator('#skinReset').click();assert.equal(await page.locator('#skinZoomValue').textContent(),'1×');
-    assert.match(await page.locator('.inspect-details').textContent(),/USP-S \| Printstream/);
+    assert.match(await page.locator('.studio-heading h3').textContent(),/USP-S/);assert.equal(await page.locator('.studio-heading h3 span').textContent(),'Printstream');
     assert.match(await page.locator('.inspect-details').textContent(),/The Recoil Collection/);
-    assert.match(await page.locator('.inspect-details').textContent(),/Не указаны/);
-    assert.equal(await page.locator('.inspect-details h3').evaluate(el=>getComputedStyle(el).color),'rgb(17, 19, 24)');
+    assert.match(await page.locator('.inspect-details').textContent(),/не заданы/);
+    assert.equal(await page.locator('.studio-heading h3').evaluate(el=>getComputedStyle(el).color),'rgb(17, 19, 24)');
     assert.match(await page.locator('.skin-links a').getAttribute('href'),/^https:\/\/steamcommunity\.com\/market\/search\?/);
     await page.screenshot({path:'artifacts/'+name+'-real-skin-inspect.png',fullPage:true,animations:'disabled'});
     await page.locator('#closeModal').click();

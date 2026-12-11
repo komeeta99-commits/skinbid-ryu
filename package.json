@@ -8,8 +8,8 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "check": "node --check server.mjs && node --check beta.mjs && node --check beta-client.js && node --check collection-chart.js && node --check public/site-theme.js && node --check public/catalog.js && node --check public/skin-art.js && node --check scripts/import-catalog.mjs && node scripts/check-inline.mjs && node --test tests/*.test.mjs",
-    "test:browser": "node tests/ryu-preview.mjs && node tests/edge-preview.mjs && node tests/catalog-preview.mjs",
+    "check": "node --check server.mjs && node --check beta.mjs && node --check beta-client.js && node --check collection-chart.js && node --check public/site-theme.js && node --check public/catalog.js && node --check public/skin-art.js && node --check public/inspect-studio.js && node --check scripts/import-catalog.mjs && node scripts/check-inline.mjs && node --test tests/*.test.mjs",
+    "test:browser": "node tests/ryu-preview.mjs && node tests/edge-preview.mjs && node tests/catalog-preview.mjs && node tests/studio-preview.mjs",
     "test:live": "node tests/live-readonly.mjs"
   },
   "devDependencies": {
